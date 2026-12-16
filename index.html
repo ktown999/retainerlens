@@ -97,7 +97,7 @@ h2{font-size:34px;letter-spacing:-.025em;margin:0 0 10px;font-weight:640}
 .step .n{font-size:12.5px;letter-spacing:.14em;color:var(--amber-ink);font-weight:650}
 .step h3{margin:8px 0 8px;font-size:17px}
 /* pricing */
-.price{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:32px;align-items:stretch}
+.price{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:32px;align-items:stretch;max-width:820px}
 .price .card{padding:22px;display:flex;flex-direction:column}
 .price .amt{font-size:36px;letter-spacing:-.03em;font-weight:660;margin:10px 0 2px}
 .price .amt small{font-size:13.5px;color:var(--muted);font-weight:500;letter-spacing:0}
@@ -241,7 +241,7 @@ dialog::backdrop{background:rgba(16,17,20,.45)}
 <section id="pricing">
   <div class="wrap">
     <div class="eyebrow">Pricing</div>
-    <h2 style="margin-top:8px">Free for one retainer. Paid when your client list grows.</h2>
+    <h2 style="margin-top:8px">Free for one retainer. Solo when your client list grows.</h2>
     <p class="sub">The free plan is not a trial and it does not expire. Launch pricing is for the first 30 paying customers — the coupon is capped at 30 uses, and when it runs out the standard price applies.</p>
 
     <div class="price">
@@ -263,53 +263,25 @@ dialog::backdrop{background:rgba(16,17,20,.45)}
         <span class="tag">Launch · first 30</span>
         <div class="eyebrow" style="margin-top:12px">Solo · monthly</div>
         <div class="amt">$6<small>/mo</small></div>
-        <div class="was">then $9/mo while case studies build · $15/mo list</div>
+        <div class="was">Launch price for the first 30 customers · standard $9/mo after that</div>
         <ul>
           <li>Up to 10 retainers &amp; client links</li>
           <li>CSV import (Toggl, Harvest, Clockify)</li>
-          <li>Clean A4 monthly statement PDF</li>
-          <li>80% usage alert &amp; overage flag</li>
+          <li>Clean A4 monthly statement</li>
+          <li>Overage flag &amp; pace line</li>
           <li>No watermark · cancel anytime</li>
         </ul>
-        <button class="btn amber" type="button" data-checkout="solo_early">Reserve launch price — $6/mo</button>
-      </div>
-
-      <div class="card">
-        <div class="eyebrow">Studio</div>
-        <div class="amt">$29<small>/mo</small></div>
-        <div class="was">2 seats · standard price from day one</div>
-        <ul>
-          <li>Everything in Solo</li>
-          <li>Unlimited retainers</li>
-          <li>Rollover rules</li>
-          <li>Your logo &amp; custom domain</li>
-          <li>2 seats</li>
-        </ul>
-        <button class="btn ghost" type="button" data-checkout="studio">Choose Studio — $29/mo</button>
-      </div>
-
-      <div class="card">
-        <div class="eyebrow">Agency</div>
-        <div class="amt">$39<small>/mo</small></div>
-        <div class="was">5 seats · full white-label</div>
-        <ul>
-          <li>Everything in Studio</li>
-          <li>5 seats</li>
-          <li>Full white-label client pages</li>
-          <li>Client sub-links</li>
-          <li>Priority email support</li>
-        </ul>
-        <button class="btn ghost" type="button" data-checkout="agency">Choose Agency — $39/mo</button>
+        <button class="btn amber" type="button" data-buy="solo">Get Solo — $6/mo</button>
       </div>
     </div>
 
     <div class="ladder" aria-label="Price ladder">
-      <b>Price ladder for Solo:</b>
-      <span>Launch $6/mo (first 30)</span><span class="ar">→</span>
-      <span>$9/mo while case studies build</span><span class="ar">→</span>
-      <span>$15/mo list</span>
+      <b>Price ladder:</b>
+      <span>Free $0</span><span class="ar">→</span>
+      <span><b>Launch (first 30 customers):</b> $6/mo</span><span class="ar">→</span>
+      <span><b>Standard:</b> $9/mo</span>
       <span class="ar">·</span>
-      <span>Studio $29 · Agency $39 stay at standard price.</span>
+      <span>Every paid plan includes a 7-day money-back guarantee.</span>
     </div>
 
     <div class="guarantee">
@@ -319,7 +291,8 @@ dialog::backdrop{background:rgba(16,17,20,.45)}
         <p>Use it for a week. If it doesn’t fit how you work, reply to your receipt within 7 days and you get a full refund — no form, no questions. Card refunds usually appear within 5–10 business days.</p>
       </div>
     </div>
-    <p class="sub" style="margin-top:12px;font-size:12.5px">Checkout is handled by Polar as merchant of record (cards, tax receipts and refunds). Prices in USD. The launch coupon is limited to 30 uses — that is the actual limit, not a countdown timer.</p>
+    <p class="sub" style="margin-top:12px;font-size:12.5px" id="assureSetup"><b>Checkout is not connected yet</b> — nothing on this page can charge a card. Payment through Polar, Gumroad or Payhip opens after setup; until then write to <a href="mailto:bridgeco31@gmail.com?subject=RetainerLens%20reservation">bridgeco31@gmail.com</a> with the plan you want. Prices in USD. The launch coupon is limited to 30 uses — that is the actual limit, not a countdown timer.</p>
+    <p class="sub" style="margin-top:12px;font-size:12.5px" id="assureLive" hidden><b>Checkout is open.</b> <b>Polar</b> is the merchant of record (cards, tax receipts and refunds); Gumroad and Payhip sell the same plan. Prices in USD. The launch coupon is limited to 30 uses — that is the actual limit, not a countdown timer.</p>
   </div>
 </section>
 
@@ -348,7 +321,7 @@ dialog::backdrop{background:rgba(16,17,20,.45)}
       <details><summary>Can I revoke a link?</summary><p>Regenerating a link gives you a new one for future sends. In this browser-only build an old link keeps working as the snapshot it was, so treat a sent link as sent. Live revocation arrives with the hosted version.</p></details>
       <details><summary>Does RetainerLens send invoices or process payments?</summary><p>No. It is a record of hours you entered. There are no invoices, billing, tax or accounting features — it never charges your client and never touches money.</p></details>
       <details><summary>Which time trackers can I import from?</summary><p>Paste a CSV export from Toggl, Harvest or Clockify. RetainerLens detects the columns, lets you map them once, and remembers the mapping for next month. Manual entry is always available.</p></details>
-      <details><summary>Why is the free plan not a “free trial”?</summary><p>Because your files and browser data do not expire. Free means one retainer, manual entry, a read-only client link and a watermarked statement preview — with no end date. Paid adds CSV import, more retainers, clean PDFs and alerts.</p></details>
+      <details><summary>Why is the free plan not a “free trial”?</summary><p>Because your files and browser data do not expire. Free means one retainer, manual entry, a read-only client link and a watermarked statement preview — with no end date. Paid adds CSV import, more retainers, clean PDFs and the overage flag.</p></details>
       <details><summary>What happens if I cancel?</summary><p>You keep your exported data. Client links stop resolving after the paid period ends, and the plan falls back to Free limits. Cancel from your Polar receipt or email us.</p></details>
       <details><summary>“Legally binding” — is this a legal record?</summary><p>No. RetainerLens is a record-keeping tool for the hours you entered. It summarizes what you typed; it does not verify time and is not legal advice.</p></details>
     </div>
@@ -383,10 +356,7 @@ dialog::backdrop{background:rgba(16,17,20,.45)}
     <h3 id="dlgTitle">Checkout</h3>
     <p class="price-line" id="dlgPrice"></p>
     <p class="note" id="dlgNote"></p>
-    <div class="row">
-      <a class="btn primary" id="dlgMail" href="mailto:bridgeco31@gmail.com">Email to reserve</a>
-      <button class="btn ghost" type="button" id="dlgClose">Close</button>
-    </div>
+    <div class="row" id="dlgRow"></div>
   </div>
 </dialog>
 
@@ -415,50 +385,83 @@ dialog::backdrop{background:rgba(16,17,20,.45)}
   });
 
   /* ---------------------------------------------------------
-     Polar checkout placeholders.
-     Paste the Polar checkout links for each plan below and the
-     buttons go straight to Polar. Until then the button opens a
-     summary dialog with the plan, price and a reservation email.
+     Checkout slots. Paste a Polar / Gumroad / Payhip checkout
+     link in CHECKOUT and the wording and buttons become live
+     everywhere on this page; while every slot is empty the
+     page says so in the open and nothing can charge a card.
      --------------------------------------------------------- */
-  var POLAR_CHECKOUT = {
-    solo_early: '',   /* Polar checkout link — Solo $6/mo, coupon cap 30 */
-    solo_standard: '',/* Polar checkout link — Solo $9/mo */
-    studio: '',       /* Polar checkout link — Studio $29/mo */
-    agency: ''        /* Polar checkout link — Agency $39/mo */
-  };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var CHECKOUT = { polar: { solo: '' }, gumroad: { solo: '' }, payhip: { solo: '' } };
   var PLANS = {
-    solo_early: { name: 'Solo · Launch price', price: '$6 / month', note: 'First 30 paying customers. Coupon is capped at 30 uses. Price stays at $6 for as long as you keep the subscription; new customers move to $9/mo, then $15/mo list.' },
-    solo_standard: { name: 'Solo · Monthly', price: '$9 / month', note: 'Launch price has closed. Solo moves to $15/mo list once 10 case studies are in.' },
-    studio: { name: 'Studio · Monthly', price: '$29 / month', note: '2 seats, unlimited retainers, rollover rules, your logo, custom domain.' },
-    agency: { name: 'Agency · Monthly', price: '$39 / month', note: '5 seats, unlimited retainers, full white-label client pages.' }
+    solo: { name: 'RetainerLens Solo', price: '$9 / month', note: 'Up to 10 retainers with their own client links, CSV import (Toggl, Harvest, Clockify), clean A4 monthly statements, overage flag and pace line. Cancel anytime from the receipt.' }
   };
+  function checkoutLive() {
+    for (var p in CHECKOUT) {
+      if (!Object.prototype.hasOwnProperty.call(CHECKOUT, p)) continue;
+      for (var k in CHECKOUT[p]) {
+        if (Object.prototype.hasOwnProperty.call(CHECKOUT[p], k) && CHECKOUT[p][k]) return true;
+      }
+    }
+    return false;
+  }
+  function renderCheckout() {
+    var live = checkoutLive(), L = document.getElementById('assureLive'), S = document.getElementById('assureSetup');
+    if (L) L.hidden = !live;
+    if (S) S.hidden = live;
+  }
+  renderCheckout();
+
   var dlg = document.getElementById('checkoutDlg');
   var dlgTitle = document.getElementById('dlgTitle');
   var dlgPrice = document.getElementById('dlgPrice');
   var dlgNote = document.getElementById('dlgNote');
-  var dlgMail = document.getElementById('dlgMail');
-
-  document.querySelectorAll('[data-checkout]').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      var key = btn.getAttribute('data-checkout');
-      var plan = PLANS[key];
-      if (!plan) return;
-      var url = POLAR_CHECKOUT[key];
-      if (url) { window.location.href = url; return; }
-      dlgTitle.textContent = plan.name;
-      dlgPrice.innerHTML = '<b>' + plan.price + '</b> · 7-day money-back guarantee, no reason asked.';
-      dlgNote.textContent = plan.note + ' Checkout is handled by Polar as merchant of record. The Polar checkout link for this plan is not connected in this build yet — reserve it by email and we will send a secure payment link.';
-      dlgMail.href = 'mailto:bridgeco31@gmail.com?subject=' + encodeURIComponent('RetainerLens — reserve ' + plan.name) + '&body=' + encodeURIComponent('Hi COREBRIDGE,\n\nI would like to reserve the ' + plan.name + ' plan (' + plan.price + ').\n\nPlease send the secure Polar checkout link.\n\nThanks,');
-      if (typeof dlg.showModal === 'function') dlg.showModal();
-      else dlg.setAttribute('open', '');
+  var dlgRow = document.getElementById('dlgRow');
+  function closeDlg() { if (dlg && dlg.open) dlg.close(); }
+  function showDlg(title, priceHtml, noteHtml, buttons) {
+    dlgTitle.textContent = title;
+    dlgPrice.innerHTML = priceHtml || '';
+    dlgNote.innerHTML = noteHtml || '';
+    dlgRow.innerHTML = '';
+    (buttons || []).forEach(function (b) {
+      if (b.href) {
+        var a = document.createElement('a'); a.className = 'btn ' + b.cls; a.href = b.href; a.textContent = b.label;
+        dlgRow.appendChild(a);
+      } else {
+        var el = document.createElement('button'); el.type = 'button'; el.className = 'btn ' + b.cls; el.textContent = b.label;
+        el.addEventListener('click', b.fn); dlgRow.appendChild(el);
+      }
     });
+    if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
+  }
+  function reserveHref() {
+    return 'mailto:bridgeco31@gmail.com?subject=' + encodeURIComponent('RetainerLens — reservation') + '&body=' + encodeURIComponent('Plan: Solo\nName: \n');
+  }
+  function goCheckout(provider) {
+    var url = (CHECKOUT[provider] || {}).solo;
+    if (url) { window.open(url, '_blank', 'noopener'); return; }
+    showDlg('Checkout is not open yet', '',
+      '<p>The ' + esc(provider) + ' checkout is not connected yet. Nothing is charged here.</p>' +
+      '<p>Write to <b>bridgeco31@gmail.com</b> with the plan you want and you will get a payment link and a licence key.</p>',
+      [{ label: 'Write to reserve', cls: 'primary', href: reserveHref() }, { label: 'Close', cls: 'ghost', fn: closeDlg }]);
+  }
+  function buyDialog() {
+    var plan = PLANS.solo, live = checkoutLive();
+    showDlg(plan.name,
+      '<b>$9 / month</b> — or <b>$6 / month</b> with the launch code <b>LAUNCH30</b> for the first 30 customers. 7-day money-back guarantee, no reason asked.',
+      plan.note + ' ' + (live
+        ? 'Polar is the merchant of record: cards, tax receipts and refunds. Gumroad and Payhip sell the same plan, and a licence key arrives with the receipt.'
+        : 'Checkout is not connected in this build yet, so nothing here can charge a card. Write to bridgeco31@gmail.com with the plan you want and you will get a payment link and a licence key.'),
+      [{ label: 'Polar', cls: 'primary', fn: function () { goCheckout('polar'); } },
+       { label: 'Gumroad', cls: 'primary', fn: function () { goCheckout('gumroad'); } },
+       { label: 'Payhip', cls: 'primary', fn: function () { goCheckout('payhip'); } },
+       { label: 'Close', cls: 'ghost', fn: closeDlg }]);
+  }
+  document.querySelectorAll('[data-buy]').forEach(function (btn) {
+    btn.addEventListener('click', buyDialog);
   });
-  var dlgClose = document.getElementById('dlgClose');
-  if (dlgClose) dlgClose.addEventListener('click', function () { if (dlg.open) dlg.close(); });
   if (dlg) dlg.addEventListener('click', function (e) { if (e.target === dlg && dlg.open) dlg.close(); });
 
-  /* smooth anchor focus for keyboard users */
-  window.RL_LANDING = { POLAR_CHECKOUT: POLAR_CHECKOUT, PLANS: PLANS };
+  window.RL_LANDING = { CHECKOUT: CHECKOUT, PLANS: PLANS, checkoutLive: checkoutLive, renderCheckout: renderCheckout, buyDialog: buyDialog, goCheckout: goCheckout };
 })();
 </script>
 </body>
