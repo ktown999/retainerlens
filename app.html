@@ -1,0 +1,1462 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RetainerLens — retainer time dashboard</title>
+<meta name="description" content="Track retainer hours, share a read-only client link, and close the cycle with a one-page A4 statement.">
+<link rel="icon" href="data:,">
+<style>
+:root{
+  --paper:#F7F5F0; --card:#FFFFFF; --ink:#14161A; --muted:#6E7278; --soft:#9A9EA4;
+  --line:#E7E2D8; --line-soft:#F1EEE7; --amber:#E2964A; --amber-ink:#8A5520; --amber-bg:#FDF1E3;
+  --green:#3A8A5C; --green-bg:#E8F1EA; --red:#B4472F; --red-bg:#FAEDE7; --red-line:#ECD3C8;
+}
+*{box-sizing:border-box}
+html{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+a{color:inherit}
+button,input,select,textarea{font-family:inherit}
+[hidden]{display:none!important}
+.topbar{position:sticky;top:0;z-index:30;background:rgba(247,245,240,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.topbar-in{max-width:1240px;margin:0 auto;padding:0 22px;height:60px;display:flex;align-items:center;gap:14px}
+.cb-brand{display:inline-flex;align-items:center;gap:8px;font-weight:650;letter-spacing:.02em;font-size:12.5px;white-space:nowrap}
+.cb-logo-img{height:28px;width:auto;display:block;border-radius:6px}
+.cb-logo-fallback{display:inline-flex;align-items:center;gap:7px}
+.slash{color:#CFC9BC}
+.mark{display:inline-flex;align-items:center;gap:8px;font-weight:650;font-size:16px;letter-spacing:-.01em}
+.mark i{width:14px;height:14px;border-radius:4px;background:var(--amber);display:inline-block}
+.tagline{color:var(--soft);font-size:13px;border-left:1px solid var(--line);padding-left:14px}
+.spacer{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:9px;padding:9px 14px;font-weight:620;font-size:13.5px;border:1px solid transparent;cursor:pointer;text-decoration:none;line-height:1.2;white-space:nowrap;background:none}
+.btn.primary{background:var(--ink);color:#fff}
+.btn.primary:hover{background:#000}
+.btn.ghost{border-color:var(--line);background:#fff;color:var(--ink)}
+.btn.ghost:hover{border-color:#D7D0C2}
+.btn.amber{background:var(--amber);color:#fff}
+.btn.amber:hover{background:#D3853A}
+.btn.sm{padding:7px 11px;font-size:12.5px;border-radius:8px}
+.btn.xs{padding:4px 8px;font-size:12px;border-radius:6px;border-color:var(--line);background:#fff}
+.btn.xs:hover{border-color:#D7D0C2}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.btn.danger{color:var(--red)}
+.linkbtn{background:none;border:none;padding:0;color:var(--amber-ink);font-weight:600;cursor:pointer;text-decoration:underline;font-size:12.5px}
+.layout{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:264px minmax(0,1fr);gap:24px;padding:22px 22px 60px}
+.side{min-width:0}
+.side-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.side-h h2{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);margin:0;font-weight:650}
+.rcard{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 14px;margin-bottom:9px;cursor:pointer;font:inherit;color:inherit}
+.rcard:hover{border-color:#D7D0C2}
+.rcard.on{border-color:var(--ink);box-shadow:0 2px 0 var(--ink)}
+.rcard .nm{font-weight:640;font-size:14px;letter-spacing:-.01em;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.rcard .co{font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rcard .mini{height:5px;border-radius:99px;background:#EDE9DF;margin-top:9px;overflow:hidden}
+.rcard .mini i{display:block;height:100%;background:var(--amber);border-radius:99px}
+.rcard .mini i.over{background:var(--red)}
+.rcard .nums{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-top:6px;font-variant-numeric:tabular-nums}
+.rcard .nums .over{color:var(--red);font-weight:600}
+.side-foot{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px;align-items:flex-start;font-size:12px;color:var(--muted)}
+.plan-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 10px;font-size:11.5px;font-weight:640;cursor:pointer;color:var(--ink)}
+.plan-chip i{width:7px;height:7px;border-radius:50%;background:var(--amber);display:inline-block}
+.main{min-width:0}
+.empty{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:44px 34px;max-width:720px}
+.empty .eyebrow{font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--amber-ink);font-weight:650}
+.empty h1{font-size:32px;letter-spacing:-.025em;line-height:1.12;margin:10px 0 10px;font-weight:650}
+.empty p{color:var(--muted);margin:0 0 22px;max-width:520px}
+.empty .row{display:flex;gap:10px;flex-wrap:wrap}
+.dash-head{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-end;margin-bottom:10px}
+.eyebrow{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber-ink);font-weight:650}
+.dash-head h1{font-size:28px;letter-spacing:-.025em;margin:4px 0 2px;font-weight:660;line-height:1.15}
+.subline{color:var(--muted);font-size:13.5px}
+.dash-actions{display:flex;gap:8px;flex-wrap:wrap}
+.cyclebar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-bottom:16px}
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:650;border-radius:999px;padding:3px 9px;background:#F1EEE6;color:#5A5E64}
+.badge.red{background:var(--red-bg);color:var(--red)}
+.badge.green{background:var(--green-bg);color:#2F6B47}
+.badge.amber{background:var(--amber-bg);color:var(--amber-ink)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:14px 16px;min-width:0}
+.stat .lbl{font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--soft);font-weight:650}
+.stat .val{font-size:25px;font-weight:660;letter-spacing:-.025em;margin-top:5px;line-height:1.15;font-variant-numeric:tabular-nums}
+.stat .val small{font-size:12.5px;color:var(--muted);font-weight:500;letter-spacing:0}
+.stat .meta{font-size:12px;color:var(--muted);margin-top:4px}
+.stat.neg .val{color:var(--red)}
+.gaugecard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px}
+.grow{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}
+.gbig{font-size:19px;font-weight:650;letter-spacing:-.015em}
+.gsub{font-size:12.5px;color:var(--muted)}
+.gbar{height:11px;border-radius:99px;background:#EDE9DF;overflow:hidden;margin-top:11px}
+.gbar i{display:block;height:100%;width:0;background:var(--green);border-radius:99px;transition:width .25s ease}
+.gbar i.warn{background:var(--amber)}
+.gbar i.over{background:var(--red)}
+.gfoot{display:flex;justify-content:space-between;gap:10px;margin-top:8px;font-size:11.5px;color:var(--soft);flex-wrap:wrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.card + .card{margin-top:0}
+.card h3{font-size:15px;margin:0 0 4px;font-weight:650;letter-spacing:-.01em}
+.card .cap{font-size:12.5px;color:var(--muted);margin:0 0 12px}
+.formrow{display:grid;grid-template-columns:150px 1fr 100px 150px auto auto;gap:10px;align-items:end}
+label.fld{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--muted);font-weight:600;min-width:0}
+input[type=text],input[type=number],input[type=date],input[type=password],select,textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;font-size:13.5px;background:#fff;color:var(--ink);min-width:0}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--amber);outline-offset:1px;border-color:transparent}
+input[type=number]{font-variant-numeric:tabular-nums}
+.checkline{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);white-space:nowrap;padding-bottom:7px}
+table.logt{width:100%;border-collapse:collapse;margin-top:14px;font-size:13.5px}
+table.logt th{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--soft);text-align:left;font-weight:650;padding:7px 8px;border-bottom:1px solid var(--line)}
+table.logt td{padding:9px 8px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+table.logt td.num,table.logt th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.logt tr:last-child td{border-bottom:none}
+table.logt .desc{color:#2F3339;overflow-wrap:anywhere}
+.chip{display:inline-block;font-size:10.5px;font-weight:650;color:var(--amber-ink);background:var(--amber-bg);border-radius:4px;padding:1px 6px;white-space:nowrap}
+.chip.hidden-c{background:#F1EEE6;color:var(--muted)}
+.emptylog{color:var(--muted);font-size:13.5px;padding:18px 4px 6px;text-align:center}
+.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:14px;margin-top:14px}
+.shareline{display:flex;gap:8px;margin-top:8px}
+.shareline input{font-size:12px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#4C5057;background:#FBFAF6}
+.share-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.pinrow{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.pinrow input[type=text]{width:96px;letter-spacing:.16em}
+.pinrow label{display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--muted);white-space:nowrap}
+.hint{font-size:11.5px;color:var(--soft);line-height:1.55;margin-top:10px}
+.closedlist{margin-top:10px;display:flex;flex-direction:column;gap:8px}
+.closedrow{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:13px;background:#FBFAF6}
+.closedrow .m{font-weight:600}
+.closedrow .s{color:var(--muted);font-size:12px}
+.catline{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.catpill{font-size:11.5px;color:#4C5057;background:#FBFAF6;border:1px solid var(--line);border-radius:999px;padding:3px 9px;font-variant-numeric:tabular-nums}
+/* dialogs */
+dialog{border:none;border-radius:16px;padding:0;max-width:min(560px,calc(100vw - 28px));width:100%;box-shadow:0 30px 80px -20px rgba(16,17,20,.5);background:#fff;color:var(--ink)}
+dialog::backdrop{background:rgba(16,17,20,.42)}
+.dlg{padding:22px 24px 24px}
+.dlg h2{margin:0 0 2px;font-size:19px;font-weight:650;letter-spacing:-.015em}
+.dlg .lede{margin:0 0 16px;color:var(--muted);font-size:13px}
+.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dgrid .full{grid-column:1/-1}
+.dlg textarea{min-height:130px;resize:vertical;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;line-height:1.5}
+.dlg .row{display:flex;gap:9px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.dlg .row .left{margin-right:auto}
+.samples{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 10px}
+.maptable{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.prevwrap{margin-top:12px;border:1px solid var(--line);border-radius:10px;max-height:180px;overflow:auto}
+.prevwrap table{width:100%;border-collapse:collapse;font-size:12px}
+.prevwrap th,.prevwrap td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line-soft)}
+.prevwrap th{position:sticky;top:0;background:#FBFAF6;font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--soft)}
+.csvstatus{font-size:12.5px;color:var(--muted);margin-top:10px;min-height:18px}
+.csvstatus b{color:var(--ink)}
+/* print overlay */
+#printOverlay{position:fixed;inset:0;z-index:100;background:#DEDAD1;overflow:auto;padding:0 0 50px}
+.pp-toolbar{position:sticky;top:0;z-index:5;background:rgba(247,245,240,.96);border-bottom:1px solid var(--line);padding:11px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.pp-toolbar .t{font-weight:640;font-size:14px}
+.pp-toolbar .s{color:var(--muted);font-size:12.5px}
+.pp-scroll{padding:26px 16px 0;display:flex;justify-content:center}
+/* A4 sheet */
+.sheet{width:210mm;min-height:297mm;background:#fff;color:#14161A;padding:14mm 15mm 12mm;box-shadow:0 24px 60px -24px rgba(16,17,20,.4);position:relative;overflow:hidden;font-size:9.6pt;line-height:1.42;flex:none}
+.sheet.compact{font-size:8.6pt;padding:11mm 13mm 10mm}
+.sheet .sh-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;border-bottom:1.5px solid #14161A;padding-bottom:8px}
+.sheet .sh-brand{display:flex;gap:9px;align-items:center}
+.sheet .sh-brand b{display:block;font-size:8pt;letter-spacing:.16em}
+.sheet .sh-brand span{display:block;font-size:8.5pt;color:#6E7278;margin-top:1px}
+.sheet .sh-meta{text-align:right;font-size:8pt;color:#6E7278}
+.sheet .sh-meta b{display:block;font-size:10.5pt;color:#14161A;letter-spacing:-.01em}
+.sheet h1{font-size:20pt;letter-spacing:-.025em;margin:16px 0 2px;font-weight:650;line-height:1.1}
+.sheet .sh-sub{font-size:9.2pt;color:#6E7278}
+.sheet .sh-period{font-size:8.8pt;color:#4C5057;margin-top:8px}
+.sheet .sh-sum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.sheet .sh-sum > div{border:1px solid #E7E2D8;border-radius:8px;padding:8px 10px;background:#FCFBF8}
+.sheet .sh-sum span{display:block;font-size:7.2pt;text-transform:uppercase;letter-spacing:.09em;color:#9A9EA4;font-weight:650}
+.sheet .sh-sum b{display:block;font-size:15pt;letter-spacing:-.02em;margin-top:2px;font-variant-numeric:tabular-nums}
+.sheet .sh-sum small{display:block;font-size:7.4pt;color:#6E7278;margin-top:1px}
+.sheet .sh-sum > div.neg{border-color:#ECD3C8;background:#FAEDE7}
+.sheet .sh-sum > div.neg b{color:#B4472F}
+.sheet .sh-sec{margin-top:14px}
+.sheet .sh-sec h2{font-size:9.6pt;margin:0 0 5px;font-weight:650;letter-spacing:-.01em}
+.sheet table{width:100%;border-collapse:collapse}
+.sheet th{font-size:7pt;letter-spacing:.08em;text-transform:uppercase;color:#9A9EA4;text-align:left;border-bottom:1px solid #E7E2D8;padding:4px 5px;font-weight:650}
+.sheet td{padding:4px 5px;border-bottom:1px solid #F1EEE7;vertical-align:top;font-size:8.8pt}
+.sheet.compact td{font-size:8pt;padding:2.6px 5px}
+.sheet td.num,.sheet th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sheet tr.total td{font-weight:650;border-top:1.5px solid #14161A;border-bottom:none}
+.sheet .sh-cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.sheet .sh-note{margin-top:14px;border-top:1px solid #E7E2D8;padding-top:7px;font-size:7.6pt;color:#6E7278;line-height:1.5}
+.sheet .sh-next{font-size:8.4pt;color:#3C4046;line-height:1.55}
+.sheet .sh-foot{position:absolute;left:15mm;right:15mm;bottom:9mm;display:flex;justify-content:space-between;gap:10px;border-top:1px solid #E7E2D8;padding-top:5px;font-size:7.2pt;color:#9A9EA4}
+.sheet.compact .sh-foot{left:13mm;right:13mm;bottom:7mm}
+.sheet .wm{position:absolute;inset:0;pointer-events:none;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.sheet .wm span{transform:rotate(-34deg);font-size:44pt;font-weight:700;letter-spacing:.06em;color:rgba(226,150,74,.16);white-space:nowrap}
+@media print{
+  @page{size:A4;margin:0}
+  html,body{background:#fff!important}
+  body > *{display:none!important}
+  body > #printOverlay{display:block!important;position:static!important;inset:auto!important;background:#fff!important;overflow:visible!important;padding:0!important}
+  #printOverlay .pp-toolbar{display:none!important}
+  #printOverlay .pp-scroll{padding:0!important;display:block!important}
+  #printOverlay .sheet{box-shadow:none!important;margin:0!important;width:210mm!important;height:296.5mm!important;min-height:0!important;page-break-after:avoid;break-after:avoid}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;border-radius:10px;padding:10px 16px;font-size:13.5px;font-weight:560;opacity:0;pointer-events:none;transition:all .2s ease;z-index:200;max-width:calc(100vw - 32px)}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.appfoot{grid-column:1/-1;border-top:1px solid var(--line);padding-top:14px;font-size:12px;color:var(--soft);display:flex;justify-content:space-between;gap:6px 18px;flex-wrap:wrap}
+.appfoot a{color:var(--soft);text-decoration:none}
+.appfoot a:hover{text-decoration:underline}
+@media (max-width:1060px){
+  .layout{grid-template-columns:1fr;padding:16px 14px 50px}
+  .side{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+  .side-h{display:none}
+  .rcard{min-width:190px;margin-bottom:0}
+  .side-foot{display:none}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .grid2{grid-template-columns:1fr}
+  .formrow{grid-template-columns:1fr 1fr}
+  .topbar .tagline{display:none}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <span class="cb-brand" data-cb-logo="assets/corebridge_logo.png" title="COREBRIDGE">
+      <img class="cb-logo-img" alt="" hidden>
+      <span class="cb-logo-fallback">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5" stroke="#14161A" stroke-width="1.8"/><path d="M15.6 8.6a4.7 4.7 0 1 0 0 6.8" stroke="#E2964A" stroke-width="2.2" stroke-linecap="round"/><circle cx="16.6" cy="12" r="1.3" fill="#14161A"/></svg>
+
+      </span>
+
+      <span class="cb-word">COREBRIDGE</span>
+    </span>
+    <span class="slash">/</span>
+    <span class="mark"><i></i>RetainerLens</span>
+    <span class="tagline">Retainer time dashboard</span>
+    <div class="spacer"></div>
+    <button class="plan-chip" type="button" id="planChip" title="Demo plan switch"><i></i><span id="planLabel">Free plan</span></button>
+    <button class="btn ghost sm" type="button" id="btnExport" title="Download all data as JSON">Export</button>
+    <a class="btn ghost sm" href="https://ktown999.github.io/roundproof/index.html?from=retainerlens" id="linkRoundProof">RoundProof ↗</a>
+    <button class="btn primary sm" type="button" id="btnNewRetainer">+ New retainer</button>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="side" id="sidebar">
+    <div class="side-h"><h2>Retainers</h2><button class="linkbtn" type="button" id="btnSideNew">+ New</button></div>
+    <div id="sideList"></div>
+    <div class="side-foot">
+      <button class="linkbtn" type="button" id="btnSampleData">Load sample data</button>
+      <span>Runs in this browser. Nothing leaves your device in local mode.</span>
+      <a class="linkbtn" href="index.html">← Opening page</a>
+    </div>
+  </aside>
+
+  <main class="main" id="main">
+    <!-- empty state -->
+    <section class="empty" id="emptyState">
+      <div class="eyebrow">Start free · no card</div>
+      <h1>Set up your first retainer and send the link.</h1>
+      <p>Add the client, the hours per cycle and the reset day. Log time by hand or paste a CSV export. Your client opens one read-only link — no login — and sees exactly how many hours are left.</p>
+      <div class="row">
+        <button class="btn primary" type="button" id="emptyNew">Create your first retainer</button>
+        <button class="btn ghost" type="button" id="emptySample">Load sample data</button>
+        <a class="btn ghost" href="client.html?demo=1">See a sample client link →</a>
+      </div>
+    </section>
+
+    <!-- dashboard -->
+    <section id="dash" hidden>
+      <div class="dash-head">
+        <div>
+          <div class="eyebrow" id="dashEyebrow">Monthly retainer</div>
+          <h1 id="dashTitle"></h1>
+          <div class="subline" id="dashSub"></div>
+        </div>
+        <div class="dash-actions">
+          <button class="btn ghost sm" type="button" id="btnEditRetainer">Edit retainer</button>
+          <button class="btn ghost sm" type="button" id="btnCsv">Import CSV</button>
+          <button class="btn primary sm" type="button" id="btnPrintStatement">Monthly statement (A4)</button>
+        </div>
+      </div>
+
+      <div class="cyclebar">
+        <span id="cycleRange"></span>
+        <span>·</span>
+        <span id="cycleReset"></span>
+        <span class="badge green" id="planBadge" hidden></span>
+        <span class="badge" id="closedBadge" hidden></span>
+        <span class="badge red" id="overBadge" hidden></span>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><div class="lbl">Used this cycle</div><div class="val" id="statUsed"></div><div class="meta" id="statUsedMeta"></div></div>
+        <div class="stat" id="statRemainBox"><div class="lbl" id="statRemainLbl">Remaining</div><div class="val" id="statRemaining"></div><div class="meta" id="statRemainMeta"></div></div>
+        <div class="stat"><div class="lbl">Rollover in</div><div class="val" id="statRollover"></div><div class="meta" id="statRolloverMeta"></div></div>
+        <div class="stat" id="statPaceBox"><div class="lbl">Pace</div><div class="val" id="statPace"></div><div class="meta" id="statPaceMeta"></div></div>
+      </div>
+
+      <div class="gaugecard">
+        <div class="grow">
+          <div class="gbig" id="gaugeHeadline"></div>
+          <div class="gsub" id="gaugeNote"></div>
+        </div>
+        <div class="gbar"><i id="gaugeFill"></i></div>
+        <div class="gfoot"><span id="gaugeFootL"></span><span id="gaugeFootR"></span></div>
+        <div class="catline" id="catLine"></div>
+      </div>
+
+      <div class="card">
+        <div class="grow" style="align-items:flex-start">
+          <div>
+            <h3>Time log — this cycle</h3>
+            <p class="cap" id="logCap"></p>
+          </div>
+          <div class="hint" id="closedNote" hidden style="max-width:340px;text-align:right;margin-top:0"></div>
+        </div>
+        <form id="entryForm" autocomplete="off">
+          <div class="formrow">
+            <label class="fld">Date<input type="date" id="entryDate" required></label>
+            <label class="fld">What was done<input type="text" id="entryDesc" placeholder="e.g. Homepage wireframes" maxlength="140" required></label>
+            <label class="fld">Hours<input type="number" id="entryHours" min="0.01" step="any" placeholder="1.5" required></label>
+            <label class="fld">Category
+              <select id="entryCategory">
+                <option>Design</option><option>Development</option><option>Strategy</option><option>Meetings</option><option>Admin</option><option>Other</option>
+              </select>
+            </label>
+            <label class="checkline"><input type="checkbox" id="entryVisible" checked> Client sees this</label>
+            <button class="btn primary" type="submit" id="btnAddEntry" style="height:36px">Add entry</button>
+          </div>
+        </form>
+        <table class="logt" id="entriesTable">
+          <thead><tr><th style="width:92px">Date</th><th>Description</th><th style="width:120px">Category</th><th class="num" style="width:74px">Hours</th><th style="width:104px">Client view</th><th style="width:66px"></th></tr></thead>
+          <tbody id="entriesBody"></tbody>
+        </table>
+        <div class="emptylog" id="entriesEmpty" hidden>No entries in this cycle yet. Add the first one above, or import a CSV export.</div>
+      </div>
+
+      <div class="grid2">
+        <div class="card">
+          <h3>Client link — no login</h3>
+          <p class="cap">Your client opens this read-only page and sees the gauge, the reset date and the work log. It carries a snapshot of the figures at the moment the link was built.</p>
+          <div class="shareline">
+            <input type="text" id="shareUrl" readonly aria-label="Client share link">
+          </div>
+          <div class="share-actions">
+            <button class="btn primary xs" type="button" id="btnCopyLink" style="padding:7px 11px;font-size:12.5px">Copy link</button>
+            <a class="btn ghost xs" id="shareOpen" target="_blank" rel="noopener" style="padding:7px 11px;font-size:12.5px">Open client view ↗</a>
+            <button class="btn ghost xs" type="button" id="btnRegenLink" style="padding:7px 11px;font-size:12.5px">Regenerate link</button>
+          </div>
+          <div class="pinrow">
+            <label><input type="checkbox" id="pinToggle"> Require a PIN</label>
+            <input type="text" id="pinValue" inputmode="numeric" maxlength="8" placeholder="4–8 digits" aria-label="Client PIN">
+            <button class="btn ghost xs" type="button" id="btnSavePin">Apply</button>
+          </div>
+          <div class="hint" id="shareHint">Sent links keep the snapshot they were built with — copy a fresh link after you add time. On the hosted version the link reads live from Cloudflare D1, and Regenerate revokes the old link immediately.</div>
+        </div>
+
+        <div class="card">
+          <h3>Close the cycle</h3>
+          <p class="cap">Closing freezes this cycle into a snapshot. Later edits never change a closed statement. Then print or save a one-page A4 PDF from your browser.</p>
+          <div class="share-actions" style="margin-top:0">
+            <button class="btn primary xs" type="button" id="btnCloseCycle" style="padding:8px 12px;font-size:12.5px">Close this cycle</button>
+            <button class="btn ghost xs" type="button" id="btnPrintStatement2" style="padding:8px 12px;font-size:12.5px">Preview A4 statement</button>
+            <button class="btn ghost xs" type="button" id="btnReopenCycle" hidden style="padding:8px 12px;font-size:12.5px">Reopen cycle</button>
+          </div>
+          <div class="hint" id="closeHint"></div>
+          <div class="closedlist" id="closedList"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="appfoot">
+    <span>Operated by COREBRIDGE · <a href="mailto:bridgeco31@gmail.com">bridgeco31@gmail.com</a></span>
+    <span>RetainerLens is a record-keeping tool for the hours you entered — not an invoice, not legal advice.</span>
+  </footer>
+</div>
+
+<!-- ============ retainer dialog ============ -->
+<dialog id="retainerDlg" aria-labelledby="rdTitle">
+  <form class="dlg" id="retainerForm" method="dialog" autocomplete="off">
+    <h2 id="rdTitle">New retainer</h2>
+    <p class="lede">Hours, reset day and rollover. The hourly rate is only a label for your reference — RetainerLens never invoices or charges anyone.</p>
+    <div class="dgrid">
+      <label class="fld">Client company<input type="text" id="rCompany" maxlength="80" placeholder="ACME Outdoors"></label>
+      <label class="fld">Client contact<input type="text" id="rContact" maxlength="80" placeholder="Sarah Mitchell"></label>
+      <label class="fld full">Your studio name<input type="text" id="rStudio" maxlength="80" placeholder="Northline Studio"></label>
+      <label class="fld">Hours per cycle<input type="number" id="rHours" min="0.5" step="0.5" value="20" required></label>
+      <label class="fld">Rollover cap (hours, 0 = none)<input type="number" id="rRollover" min="0" step="0.5" value="0"></label>
+      <label class="fld">Cycle type
+        <select id="rMode">
+          <option value="monthly">Monthly on a set day</option>
+          <option value="contract">Contract anniversary</option>
+        </select>
+      </label>
+      <label class="fld" id="rDayField">Reset day (1–28)<input type="number" id="rResetDay" min="1" max="28" step="1" value="1"></label>
+      <label class="fld" id="rStartField" hidden>Contract start date<input type="date" id="rStartDate"></label>
+      <label class="fld">Hourly rate (display only)<input type="number" id="rRate" min="0" step="1" placeholder="95"></label>
+      <label class="fld">Currency
+        <select id="rCurrency"><option value="USD">USD $</option><option value="EUR">EUR €</option><option value="GBP">GBP £</option><option value="KRW">KRW ₩</option><option value="JPY">JPY ¥</option></select>
+      </label>
+    </div>
+    <div class="hint" id="rdGate"></div>
+    <div class="row">
+      <button class="btn ghost danger left" type="button" id="rDelete" hidden>Delete retainer</button>
+      <button class="btn ghost" type="button" id="rCancel">Cancel</button>
+      <button class="btn primary" type="submit" id="rSave">Save retainer</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ============ CSV dialog ============ -->
+<dialog id="csvDlg" aria-labelledby="csvTitle">
+  <div class="dlg">
+    <h2 id="csvTitle">Import time entries from CSV</h2>
+    <p class="lede">Paste a CSV export from Toggl, Harvest or Clockify. The browser parses it locally, maps the columns once and remembers the mapping.</p>
+    <div class="samples">
+      <button class="btn ghost xs" type="button" data-csv-sample="toggl">Load Toggl sample</button>
+      <button class="btn ghost xs" type="button" data-csv-sample="harvest">Load Harvest sample</button>
+      <button class="btn ghost xs" type="button" data-csv-sample="clockify">Load Clockify sample</button>
+      <label class="btn ghost xs" style="cursor:pointer">Choose file…<input type="file" id="csvFile" accept=".csv,text/csv,text/plain" hidden></label>
+    </div>
+    <textarea id="csvText" placeholder="Paste CSV rows here, including the header row…" spellcheck="false"></textarea>
+    <div class="maptable" id="mapWrap" hidden>
+      <label class="fld">Date column<select id="csvMapDate"></select></label>
+      <label class="fld">Description column<select id="csvMapDesc"></select></label>
+      <label class="fld">Hours / duration column<select id="csvMapHours"></select></label>
+      <label class="fld">Category column (optional)<select id="csvMapCat"></select></label>
+      <label class="fld">Date format
+        <select id="csvDateFormat">
+          <option value="auto">Auto-detect</option>
+          <option value="iso">YYYY-MM-DD</option>
+          <option value="mmddyyyy">MM/DD/YYYY</option>
+          <option value="ddmmyyyy">DD/MM/YYYY</option>
+        </select>
+      </label>
+    </div>
+    <div class="csvstatus" id="csvStatus"></div>
+    <div class="prevwrap" id="csvPrevWrap" hidden><table><thead id="csvPrevHead"></thead><tbody id="csvPrevBody"></tbody></table></div>
+    <div class="row">
+      <button class="btn ghost" type="button" id="csvCancel">Cancel</button>
+      <button class="btn primary" type="button" id="csvImport" disabled>Import entries</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- ============ plan dialog (demo switch) ============ -->
+<dialog id="planDlg" aria-labelledby="pdTitle">
+  <div class="dlg">
+    <h2 id="pdTitle">Plan</h2>
+    <p class="lede">This local build lets you preview both plans. No payment is taken here — Polar checkout lives on the opening page.</p>
+    <div class="dgrid">
+      <div class="stat"><div class="lbl">Free</div><div class="val">$0</div><div class="meta">1 retainer · manual entry · watermarked statement preview</div></div>
+      <div class="stat"><div class="lbl">Solo · launch</div><div class="val">$6<small>/mo</small></div><div class="meta">first 30 · then $9, list $15 · CSV, 10 retainers, clean PDF</div></div>
+    </div>
+    <div class="row" style="justify-content:flex-start;gap:9px">
+      <button class="btn ghost" type="button" id="planFree">Use Free (demo)</button>
+      <button class="btn amber" type="button" id="planSolo">Unlock Solo (demo)</button>
+      <a class="btn ghost" href="index.html#pricing">See pricing</a>
+    </div>
+    <div class="row"><button class="btn ghost" type="button" id="planClose">Close</button></div>
+  </div>
+</dialog>
+
+<!-- ============ print overlay ============ -->
+<div id="printOverlay" hidden>
+  <div class="pp-toolbar">
+    <span class="t">Monthly statement — A4</span>
+    <span class="s" id="ppSub"></span>
+    <div class="spacer"></div>
+    <button class="btn primary sm" type="button" id="btnDoPrint">Print / Save as PDF</button>
+    <button class="btn ghost sm" type="button" id="btnClosePrint">Close</button>
+  </div>
+  <div class="pp-scroll"><div id="sheetHost"></div></div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+  /* =========================================================
+     Helpers
+     ========================================================= */
+  var $ = function (id) { return document.getElementById(id); };
+  var qs = new URLSearchParams(location.search);
+  var LS_KEY = 'rl_state_v1';
+  var CLOUD = qs.get('cloud') === '1';
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function uid(p) { return p + '_' + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4); }
+  function r4() { return Math.random().toString(36).replace(/[^a-z0-9]/g, '').slice(0, 4) || 'k7q2'; }
+  function slugify(s) {
+    var out = String(s || 'client').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 24);
+    return out || 'client';
+  }
+  function round2(n) { return Math.round((+n || 0) * 100) / 100; }
+  function fmtH(n) {
+    var v = round2(n);
+    if (Math.abs(v - Math.round(v)) < 0.005) return String(Math.round(v)) + ' h';
+    return v.toFixed(1).replace(/\.0$/, '') + ' h';
+  }
+  function fmtHShort(n) {
+    var v = round2(n);
+    return (Math.abs(v - Math.round(v)) < 0.005 ? String(Math.round(v)) : v.toFixed(1)) + ' h';
+  }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function iso(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function parseISO(s) { var p = String(s || '').split('-'); return new Date(+p[0], (+p[1] || 1) - 1, +p[2] || 1); }
+  function startOfDay(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+  function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+  function daysBetween(a, b) { return Math.round((startOfDay(b) - startOfDay(a)) / 86400000); }
+  function clampDay(y, m, d) { return Math.min(d, new Date(y, m + 1, 0).getDate()); }
+  function fmtDate(d, style) {
+    if (typeof d === 'string') d = parseISO(d);
+    var o = style === 'long' ? { month: 'short', day: 'numeric', year: 'numeric' } : (style === 'month' ? { month: 'long', year: 'numeric' } : { month: 'short', day: 'numeric' });
+    return d.toLocaleDateString('en-US', o);
+  }
+  function fmtDateTime(d) {
+    if (typeof d === 'string' || typeof d === 'number') d = new Date(d);
+    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) + ', ' +
+      d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+  }
+  function fnv(str) {
+    var h = 0x811c9dc5;
+    for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = (h * 0x01000193) >>> 0; }
+    return ('00000000' + h.toString(16)).slice(-8);
+  }
+  function b64urlEncode(str) {
+    var bytes = new TextEncoder().encode(str), bin = '';
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  var toastTimer = null;
+  function toast(msg) {
+    var t = $('toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2600);
+  }
+
+  /* =========================================================
+     State
+     ========================================================= */
+  function freshState() { return { version: 1, plan: 'free', activeId: null, retainers: [], mapping: null, updatedAt: Date.now(), cloud: false }; }
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(LS_KEY);
+      if (!raw) return freshState();
+      var s = JSON.parse(raw);
+      if (!s || !Array.isArray(s.retainers)) return freshState();
+      s.mapping = s.mapping || null;
+      s.plan = s.plan === 'solo' ? 'solo' : 'free';
+      return s;
+    } catch (e) { return freshState(); }
+  }
+  var state = loadState();
+
+  function saveLocal() {
+    state.updatedAt = Date.now();
+    try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function save() {
+    saveLocal();
+    if (state.cloud) { var r = activeRetainer(); if (r) cloudPush(r); }
+  }
+  function activeRetainer() {
+    if (!state.retainers.length) return null;
+    var r = state.retainers.find(function (x) { return x.id === state.activeId; });
+    if (!r) { r = state.retainers[0]; state.activeId = r.id; }
+    return r;
+  }
+  function maxRetainers() { return state.plan === 'free' ? 1 : 10; }
+
+  /* =========================================================
+     Cloud sync (optional — when served by the Cloudflare Worker)
+     ========================================================= */
+  function cloudBoot() {
+    if (!CLOUD) return;
+    fetch('api/retainers', { credentials: 'include', headers: { accept: 'application/json' } })
+      .then(function (r) { if (!r.ok) throw new Error('status ' + r.status); return r.json(); })
+      .then(function (data) {
+        if (data && Array.isArray(data.retainers)) {
+          state.retainers = data.retainers;
+          state.plan = data.plan === 'solo' || data.plan === 'studio' || data.plan === 'agency' ? 'solo' : 'free';
+          state.cloud = true;
+          saveLocal(); renderAll();
+          toast('Connected — syncing to Cloudflare D1.');
+        }
+      })
+      .catch(function () { toast('Cloud sign-in not active — running in local browser mode.'); });
+  }
+  function cloudPush(ret) {
+    if (!CLOUD || !state.cloud) return;
+    fetch('api/retainers/' + encodeURIComponent(ret.id), {
+      method: 'PUT', credentials: 'include',
+      headers: { 'content-type': 'application/json' }, body: JSON.stringify(ret)
+    }).catch(function () {});
+  }
+
+  /* =========================================================
+     Cycle maths
+     ========================================================= */
+  function cycleBounds(ret, date) {
+    var d = startOfDay(date);
+    if (ret.resetMode === 'contract' && ret.startDate) {
+      var s = parseISO(ret.startDate);
+      var y = d.getFullYear(), m = d.getMonth();
+      var anchor = clampDay(y, m, s.getDate());
+      var start = new Date(y, m, anchor);
+      if (start > d) { m--; if (m < 0) { m = 11; y--; } start = new Date(y, m, clampDay(y, m, s.getDate())); }
+      var ny = y, nm = m + 1; if (nm > 11) { nm = 0; ny++; }
+      var next = new Date(ny, nm, clampDay(ny, nm, s.getDate()));
+      return { start: start, end: addDays(next, -1), next: next };
+    }
+    var day = Math.min(Math.max(1, ret.resetDay || 1), 28);
+    var cy = d.getFullYear(), cm = d.getMonth();
+    var cs = new Date(cy, cm, clampDay(cy, cm, day));
+    if (cs > d) { cm--; if (cm < 0) { cm = 11; cy--; } cs = new Date(cy, cm, clampDay(cy, cm, day)); }
+    var nmonth = cm + 1, nyear = cy; if (nmonth > 11) { nmonth = 0; nyear++; }
+    var nstart = new Date(nyear, nmonth, clampDay(nyear, nmonth, day));
+    return { start: cs, end: addDays(nstart, -1), next: nstart };
+  }
+  function inRange(dateStr, start, end) {
+    var d = parseISO(dateStr);
+    return d >= startOfDay(start) && d <= startOfDay(end);
+  }
+  function sumHours(entries, start, end) {
+    return round2((entries || []).reduce(function (a, e) {
+      return a + (inRange(e.date, start, end) ? (+e.hours || 0) : 0);
+    }, 0));
+  }
+  function catTotals(entries) {
+    var map = {};
+    (entries || []).forEach(function (e) { var k = e.category || 'Uncategorized'; map[k] = round2((map[k] || 0) + (+e.hours || 0)); });
+    return map;
+  }
+  function summary(ret, date) {
+    date = date || new Date();
+    var b = cycleBounds(ret, date);
+    var prevB = cycleBounds(ret, addDays(b.start, -1));
+    var prevUsed = sumHours(ret.entries, prevB.start, prevB.end);
+    var hrs = +ret.hoursPerCycle || 0;
+    var roll = +ret.rolloverMax || 0;
+    var rolloverIn = roll > 0 ? round2(Math.min(roll, Math.max(0, hrs - prevUsed))) : 0;
+    var cap = round2(hrs + rolloverIn);
+    var entries = (ret.entries || []).filter(function (e) { return inRange(e.date, b.start, b.end); })
+      .sort(function (x, y) { return x.date < y.date ? 1 : x.date > y.date ? -1 : 0; });
+    var used = round2(entries.reduce(function (a, e) { return a + (+e.hours || 0); }, 0));
+    var remaining = round2(cap - used);
+    var over = remaining < 0;
+    var pct = cap > 0 ? used / cap * 100 : 0;
+    var totalDays = daysBetween(b.start, b.end) + 1;
+    var today = startOfDay(date);
+    var elapsed = today < b.start ? 0 : Math.min(totalDays, daysBetween(b.start, today) + 1);
+    var projected = elapsed > 0 ? round2(used / elapsed * totalDays) : used;
+    var closed = (ret.cycles || []).find(function (c) { return c.start === iso(b.start); }) || null;
+    return {
+      bounds: b, start: iso(b.start), end: iso(b.end), nextStart: iso(b.next),
+      resetLabel: fmtDate(b.next, 'long'), periodLabel: fmtDate(b.end, 'month'),
+      hoursIncluded: hrs, rolloverIn: rolloverIn, cap: cap, used: used, remaining: remaining,
+      over: over, pct: pct, entries: entries, totalDays: totalDays, elapsed: elapsed,
+      projected: projected, closed: closed, categories: catTotals(entries),
+      rolloverMax: roll
+    };
+  }
+
+  /* =========================================================
+     Sample data
+     ========================================================= */
+  function seedSample() {
+    var today = new Date();
+    var ret = {
+      id: uid('r'), clientName: 'Sarah Mitchell', company: 'ACME Outdoors', studioName: 'Northline Studio',
+      hoursPerCycle: 20, resetDay: 1, resetMode: 'monthly', startDate: iso(today),
+      rolloverMax: 0, rate: 95, currency: 'USD',
+      slug: 'acme-outdoors-' + r4(), shareToken: uid('t'), sharePin: '',
+      active: true, createdAt: Date.now(), entries: [], cycles: []
+    };
+    var b = cycleBounds(ret, today);
+    var mk = function (offset, desc, hours, cat) {
+      return { id: uid('e'), date: iso(addDays(b.start, offset)), desc: desc, hours: hours, category: cat, visible: true, createdAt: Date.now() };
+    };
+    ret.entries = [
+      mk(1, 'Homepage wireframes', 2.0, 'Design'),
+      mk(2, 'Positioning workshop', 2.0, 'Strategy'),
+      mk(4, 'Pricing page build', 3.0, 'Development'),
+      mk(7, 'Weekly call + notes', 1.0, 'Meetings'),
+      mk(9, 'Landing page — hero and pricing section', 4.5, 'Design'),
+      mk(11, 'Brand film — end card revision', 2.0, 'Design')
+    ];
+    state.retainers = [ret];
+    state.activeId = ret.id;
+    state.plan = 'free';
+    save();
+  }
+
+  /* =========================================================
+     Rendering — sidebar + dashboard
+     ========================================================= */
+  function renderAll() {
+    $('planLabel').textContent = state.plan === 'free' ? 'Free plan' : 'Solo plan (demo)';
+    $('planBadge').hidden = state.plan === 'free';
+    if (state.plan !== 'free') $('planBadge').textContent = 'Solo · launch price';
+    renderSidebar();
+    var ret = activeRetainer();
+    if (!ret) {
+      $('emptyState').hidden = false; $('dash').hidden = true;
+      $('btnEditRetainer') && ($('btnEditRetainer').disabled = true);
+      return;
+    }
+    $('emptyState').hidden = true; $('dash').hidden = false;
+    renderDash(ret);
+  }
+
+  function renderSidebar() {
+    var host = $('sideList');
+    if (!state.retainers.length) {
+      host.innerHTML = '<div class="hint" style="margin:0 0 8px">No retainers yet.</div>';
+      return;
+    }
+    var today = new Date();
+    host.innerHTML = state.retainers.map(function (r) {
+      var s = summary(r, today);
+      var pct = Math.min(100, Math.max(0, s.pct));
+      var title = r.company || r.clientName || 'Untitled client';
+      var sub = [r.clientName && r.company ? r.clientName : '', r.studioName || ''].filter(Boolean).join(' · ');
+      return '<button class="rcard' + (r.id === state.activeId ? ' on' : '') + '" type="button" data-open-retainer="' + esc(r.id) + '">' +
+        '<div class="nm"><span>' + esc(title) + '</span></div>' +
+        '<div class="co">' + esc(sub || 'Monthly retainer') + '</div>' +
+        '<div class="mini"><i class="' + (s.over ? 'over' : '') + '" style="width:' + pct.toFixed(1) + '%"></i></div>' +
+        '<div class="nums"><span>' + esc(fmtH(s.used)) + ' / ' + esc(fmtH(s.cap)) + '</span>' +
+        '<span class="' + (s.over ? 'over' : '') + '">' + (s.over ? esc(fmtH(-s.remaining)) + ' over' : esc(fmtH(s.remaining)) + ' left') + '</span></div>' +
+        '</button>';
+    }).join('');
+  }
+
+  function renderDash(ret) {
+    var s = summary(ret, new Date());
+    var title = ret.company || ret.clientName || 'Untitled client';
+    $('dashTitle').textContent = title;
+    $('dashEyebrow').textContent = (ret.resetMode === 'contract' ? 'Contract cycle' : 'Monthly retainer on day ' + (ret.resetDay || 1));
+    var subParts = [];
+    if (ret.clientName && ret.company) subParts.push(ret.clientName);
+    if (ret.studioName) subParts.push('Prepared by ' + ret.studioName);
+    if (ret.rate) subParts.push(fmtRate(ret.rate, ret.currency) + '/h (display only)');
+    $('dashSub').textContent = subParts.join(' · ') || 'Retainer time record';
+
+    $('cycleRange').textContent = fmtDate(s.start, 'long') + ' – ' + fmtDate(s.end, 'long');
+    $('cycleReset').textContent = 'Resets ' + s.resetLabel + ' · ' + fmtH(s.cap) + ' available';
+    var closedBadge = $('closedBadge');
+    closedBadge.hidden = !s.closed;
+    if (s.closed) closedBadge.textContent = 'Closed ' + fmtDateTime(s.closed.closedAt);
+    var overBadge = $('overBadge');
+    overBadge.hidden = !s.over;
+    if (s.over) overBadge.textContent = fmtH(-s.remaining) + ' over the limit';
+
+    $('statUsed').innerHTML = esc(fmtH(s.used)) + ' <small>/ ' + esc(fmtH(s.cap)) + '</small>';
+    $('statUsedMeta').textContent = Math.round(s.pct) + '% of this cycle’s hours';
+    var remBox = $('statRemainBox');
+    remBox.classList.toggle('neg', s.over);
+    $('statRemainLbl').textContent = s.over ? 'Over the limit' : 'Remaining';
+    $('statRemaining').innerHTML = esc(fmtH(s.over ? -s.remaining : s.remaining)) + ' <small>' + (s.over ? 'over' : 'left') + '</small>';
+    $('statRemainMeta').textContent = s.over ? 'Any more work needs a new agreement' : 'Available until ' + fmtDate(s.end);
+
+    $('statRollover').innerHTML = esc(fmtH(s.rolloverIn)) + ' <small>' + (s.rolloverIn > 0 ? 'in' : '') + '</small>';
+    $('statRolloverMeta').textContent = s.rolloverMax > 0 ? 'Cap ' + fmtH(s.rolloverMax) + ' from last cycle’s unused hours' : 'No rollover rule on this retainer';
+
+    var paceBox = $('statPaceBox');
+    paceBox.classList.toggle('neg', !s.over && s.projected > s.cap);
+    if (s.over) {
+      $('statPace').innerHTML = 'Over';
+      $('statPaceMeta').textContent = 'Already past the ' + fmtH(s.cap) + ' included';
+    } else if (s.closed) {
+      $('statPace').innerHTML = esc(fmtH(s.remaining)) + ' <small>unused</small>';
+      $('statPaceMeta').textContent = 'Closed on ' + fmtDate(s.closed.closedAt);
+    } else {
+      $('statPace').innerHTML = esc(fmtH(s.projected)) + ' <small>projected</small>';
+      $('statPaceMeta').textContent = 'Day ' + s.elapsed + ' of ' + s.totalDays + (s.projected > s.cap ? ' · on pace to run over' : ' · on track');
+    }
+
+    var fill = $('gaugeFill');
+    fill.style.width = Math.min(100, Math.max(0, s.pct)).toFixed(1) + '%';
+    fill.className = s.over ? 'over' : (s.pct >= 80 ? 'warn' : '');
+    if (s.over) {
+      $('gaugeHeadline').textContent = fmtH(-s.remaining) + ' over the retainer limit';
+      $('gaugeNote').textContent = fmtH(s.used) + ' used of ' + fmtH(s.cap) + ' · resets ' + s.resetLabel;
+    } else {
+      $('gaugeHeadline').textContent = fmtH(s.remaining) + ' left of ' + fmtH(s.cap);
+      $('gaugeNote').textContent = fmtH(s.used) + ' used · ' + Math.round(s.pct) + '% used · resets ' + s.resetLabel;
+    }
+    $('gaugeFootL').textContent = fmtDate(s.start, 'long') + ' – ' + fmtDate(s.end, 'long');
+    $('gaugeFootR').textContent = (s.closed ? 'Closed snapshot · ' : 'Updated ') + (s.closed ? fmtDateTime(s.closed.closedAt) : fmtDateTime(new Date()));
+
+    var cats = Object.keys(s.categories);
+    $('catLine').innerHTML = cats.length ? cats.map(function (c) {
+      return '<span class="catpill">' + esc(c) + ' · ' + esc(fmtH(s.categories[c])) + '</span>';
+    }).join('') : '';
+
+    renderEntries(ret, s);
+    renderShare(ret, s);
+    renderClosed(ret, s);
+
+    $('btnCloseCycle').disabled = !!s.closed;
+    $('btnReopenCycle').hidden = !s.closed;
+    $('closedNote').hidden = !s.closed;
+    if (s.closed) $('closedNote').textContent = 'This cycle is closed. New entries still belong to the cycle but do not change the closed statement.';
+    $('closeHint').textContent = s.closed
+      ? 'Cycle closed ' + fmtDateTime(s.closed.closedAt) + '. The statement below is frozen.'
+      : 'No snapshot yet for this cycle. Closing freezes the figures and the log.';
+    $('btnPrintStatement').textContent = s.closed ? 'Print closed statement (A4)' : 'Monthly statement (A4)';
+  }
+
+  function fmtRate(rate, cur) {
+    try {
+      return new Intl.NumberFormat('en-US', { style: 'currency', currency: cur || 'USD', maximumFractionDigits: 0 }).format(rate);
+    } catch (e) { return '$' + rate; }
+  }
+
+  function renderEntries(ret, s) {
+    var body = $('entriesBody');
+    var rows = s.entries;
+    $('entriesEmpty').hidden = rows.length > 0;
+    $('entriesTable').style.display = rows.length ? '' : 'none';
+    $('logCap').textContent = rows.length
+      ? rows.length + ' entr' + (rows.length === 1 ? 'y' : 'ies') + ' · ' + fmtH(s.used) + ' total this cycle. Hidden entries stay in your total but are left off the client link and statement log.'
+      : 'Entries dated inside this cycle (' + fmtDate(s.start, 'short') + ' – ' + fmtDate(s.end, 'short') + ') appear here.';
+    body.innerHTML = rows.map(function (e) {
+      return '<tr data-entry-row="' + esc(e.id) + '">' +
+        '<td>' + esc(fmtDate(e.date)) + '</td>' +
+        '<td class="desc">' + esc(e.desc) + '</td>' +
+        '<td><span class="chip">' + esc(e.category || 'Other') + '</span></td>' +
+        '<td class="num">' + esc(fmtH(e.hours)) + '</td>' +
+        '<td>' + (e.visible === false ? '<span class="chip hidden-c">Internal</span>' : '<span style="color:var(--muted);font-size:12px">Visible</span>') + '</td>' +
+        '<td><button class="btn xs" type="button" data-del-entry="' + esc(e.id) + '">Remove</button></td>' +
+        '</tr>';
+    }).join('');
+    if (!$('entryDate').value) $('entryDate').value = iso(new Date());
+  }
+
+  function clientPayload(ret, s) {
+    var visible = s.entries.filter(function (e) { return e.visible !== false; }).map(function (e) {
+      return { d: e.date, t: e.desc, c: e.category || '', h: round2(e.hours) };
+    });
+    var subParts = [];
+    if (ret.studioName) subParts.push('Prepared by ' + ret.studioName);
+    if (ret.clientName && ret.company) subParts.push(ret.clientName);
+    var payload = {
+      v: 1,
+      client: ret.company || ret.clientName || 'Client',
+      company: subParts.join(' · ') || 'Monthly retainer',
+      studio: ret.studioName || 'the studio',
+      h: s.hoursIncluded, rollover: s.rolloverIn, cap: s.cap, used: s.used,
+      start: s.start, end: s.end, resetLabel: s.resetLabel,
+      updatedAt: fmtDateTime(new Date()),
+      entries: visible,
+      pin: !!ret.sharePin
+    };
+    if (ret.sharePin) payload.ph = fnv(ret.sharePin);
+    return payload;
+  }
+  function shareUrl(ret, s) {
+    var base = new URL('client.html', location.href).href;
+    return base + '?r=' + encodeURIComponent(ret.slug) + '&v=' + encodeURIComponent(ret.shareToken) + '&d=' + b64urlEncode(JSON.stringify(clientPayload(ret, s)));
+  }
+
+  function renderShare(ret, s) {
+    var url = shareUrl(ret, s);
+    $('shareUrl').value = url;
+    $('shareOpen').href = url;
+    $('pinToggle').checked = !!ret.sharePin;
+    if (ret.sharePin && document.activeElement !== $('pinValue')) $('pinValue').value = ret.sharePin;
+    $('pinValue').disabled = !ret.sharePin;
+  }
+
+  function renderClosed(ret, s) {
+    var host = $('closedList');
+    var cycles = (ret.cycles || []).slice().sort(function (a, b) { return a.start < b.start ? 1 : -1; });
+    if (!cycles.length) { host.innerHTML = '<div class="hint" style="margin-top:8px">No closed statements yet.</div>'; return; }
+    host.innerHTML = cycles.map(function (c) {
+      return '<div class="closedrow"><div><div class="m">' + esc(fmtPeriodLabel(c.end)) + '</div>' +
+        '<div class="s">' + esc(fmtDate(c.start, 'long')) + ' – ' + esc(fmtDate(c.end, 'long')) + ' · ' + esc(fmtH(c.used)) + ' of ' + esc(fmtH(c.cap)) + ' used</div></div>' +
+        '<button class="btn ghost xs" type="button" data-print-cycle="' + esc(c.start) + '">Print</button></div>';
+    }).join('');
+  }
+  function fmtPeriodLabel(end) {
+    var d = parseISO(end);
+    return d.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  }
+
+  /* =========================================================
+     Retainer dialog
+     ========================================================= */
+  var editingId = null;
+  function openRetainerDlg(ret) {
+    editingId = ret ? ret.id : null;
+    $('rdTitle').textContent = ret ? 'Edit retainer' : 'New retainer';
+    $('rCompany').value = ret ? (ret.company || '') : '';
+    $('rContact').value = ret ? (ret.clientName || '') : '';
+    $('rStudio').value = ret ? (ret.studioName || '') : '';
+    $('rHours').value = ret ? ret.hoursPerCycle : 20;
+    $('rRollover').value = ret ? (ret.rolloverMax || 0) : 0;
+    $('rMode').value = ret ? (ret.resetMode || 'monthly') : 'monthly';
+    $('rResetDay').value = ret ? (ret.resetDay || 1) : 1;
+    $('rStartDate').value = ret ? (ret.startDate || iso(new Date())) : iso(new Date());
+    $('rRate').value = ret && ret.rate ? ret.rate : '';
+    $('rCurrency').value = ret ? (ret.currency || 'USD') : 'USD';
+    $('rDelete').hidden = !ret;
+    $('rdGate').textContent = '';
+    toggleModeFields();
+    var blocked = !ret && state.retainers.length >= maxRetainers();
+    if (blocked) {
+      $('rdGate').innerHTML = 'The Free plan includes one retainer. <button class="linkbtn" type="button" id="rdGateSolo">Unlock Solo in this demo</button> to add up to 10.';
+      var g = $('rdGateSolo');
+      if (g) g.addEventListener('click', function () { setPlan('solo'); $('rdGate').textContent = ''; });
+    }
+    $('retainerDlg').showModal();
+    setTimeout(function () { (ret ? $('rCompany') : $('rCompany')).focus(); }, 30);
+  }
+  function toggleModeFields() {
+    var mode = $('rMode').value;
+    $('rDayField').hidden = mode === 'contract';
+    $('rStartField').hidden = mode !== 'contract';
+  }
+  $('rMode').addEventListener('change', toggleModeFields);
+
+  $('retainerForm').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var company = $('rCompany').value.trim();
+    var contact = $('rContact').value.trim();
+    var hours = parseFloat($('rHours').value);
+    if (!company && !contact) { $('rGateErr'); $('rdGate').textContent = 'Add a client company or a client name.'; return; }
+    if (!(hours > 0)) { $('rdGate').textContent = 'Hours per cycle must be greater than zero.'; return; }
+    var existing = editingId ? state.retainers.find(function (x) { return x.id === editingId; }) : null;
+    if (!existing && state.retainers.length >= maxRetainers()) {
+      $('rdGate').innerHTML = 'The Free plan includes one retainer. <button class="linkbtn" type="button" id="rdGateSolo2">Unlock Solo in this demo</button> or edit the existing retainer.';
+      var g = $('rdGateSolo2');
+      if (g) g.addEventListener('click', function () { setPlan('solo'); $('rdGate').textContent = ''; });
+      return;
+    }
+    var resetDay = Math.min(28, Math.max(1, parseInt($('rResetDay').value || '1', 10)));
+    if (existing) {
+      existing.company = company; existing.clientName = contact; existing.studioName = $('rStudio').value.trim();
+      existing.hoursPerCycle = round2(hours); existing.rolloverMax = round2(Math.max(0, parseFloat($('rRollover').value) || 0));
+      existing.resetMode = $('rMode').value; existing.resetDay = resetDay; existing.startDate = $('rStartDate').value || iso(new Date());
+      existing.rate = parseFloat($('rRate').value) || 0; existing.currency = $('rCurrency').value;
+      save();
+    } else {
+      var ret = {
+        id: uid('r'), clientName: contact, company: company, studioName: $('rStudio').value.trim(),
+        hoursPerCycle: round2(hours), resetDay: resetDay, resetMode: $('rMode').value,
+        startDate: $('rStartDate').value || iso(new Date()),
+        rolloverMax: round2(Math.max(0, parseFloat($('rRollover').value) || 0)),
+        rate: parseFloat($('rRate').value) || 0, currency: $('rCurrency').value,
+        slug: slugify(company || contact) + '-' + r4(), shareToken: uid('t'), sharePin: '',
+        active: true, createdAt: Date.now(), entries: [], cycles: []
+      };
+      state.retainers.push(ret); state.activeId = ret.id; save();
+    }
+    $('retainerDlg').close();
+    editingId = null;
+    renderAll();
+    toast(existing ? 'Retainer updated.' : 'Retainer created. Add your first time entry.');
+  });
+  $('rCancel').addEventListener('click', function () { $('retainerDlg').close(); });
+  $('rDelete').addEventListener('click', function () {
+    if (!editingId) return;
+    state.retainers = state.retainers.filter(function (x) { return x.id !== editingId; });
+    state.activeId = state.retainers.length ? state.retainers[0].id : null;
+    editingId = null; save();
+    $('retainerDlg').close(); renderAll(); toast('Retainer deleted.');
+  });
+
+  /* =========================================================
+     Entries
+     ========================================================= */
+  $('entryForm').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var ret = activeRetainer(); if (!ret) return;
+    var date = $('entryDate').value;
+    var desc = $('entryDesc').value.trim();
+    var hours = parseFloat($('entryHours').value);
+    if (!date || !desc || !(hours > 0)) { toast('Add a date, a description and hours greater than zero.'); return; }
+    ret.entries = ret.entries || [];
+    ret.entries.push({
+      id: uid('e'), date: date, desc: desc, hours: round2(hours),
+      category: $('entryCategory').value, visible: $('entryVisible').checked, createdAt: Date.now()
+    });
+    save();
+    $('entryDesc').value = ''; $('entryHours').value = '';
+    renderAll();
+    toast('Entry added · ' + fmtH(hours));
+  });
+
+  $('entriesBody').addEventListener('click', function (ev) {
+    var btn = ev.target.closest('[data-del-entry]');
+    if (!btn) return;
+    var ret = activeRetainer(); if (!ret) return;
+    var id = btn.getAttribute('data-del-entry');
+    ret.entries = (ret.entries || []).filter(function (e) { return e.id !== id; });
+    save(); renderAll(); toast('Entry removed.');
+  });
+
+  /* =========================================================
+     Share link
+     ========================================================= */
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }).catch(function () { return legacyCopy(text); });
+    }
+    return Promise.resolve(legacyCopy(text));
+  }
+  function legacyCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta); return ok;
+    } catch (e) { return false; }
+  }
+  $('btnCopyLink').addEventListener('click', function () {
+    var ret = activeRetainer(); if (!ret) return;
+    var url = shareUrl(ret, summary(ret, new Date()));
+    $('shareUrl').value = url;
+    copyText(url).then(function (ok) {
+      if (ok) toast('Client link copied.');
+      else { $('shareUrl').focus(); $('shareUrl').select(); toast('Select and copy the link from the field.'); }
+    });
+  });
+  $('btnRegenLink').addEventListener('click', function () {
+    var ret = activeRetainer(); if (!ret) return;
+    ret.slug = slugify(ret.company || ret.clientName) + '-' + r4();
+    ret.shareToken = uid('t');
+    save(); renderAll();
+    toast('New link generated. On the hosted version the old link stops working now.');
+  });
+  $('pinToggle').addEventListener('change', function () {
+    $('pinValue').disabled = !$('pinToggle').checked;
+    if (!$('pinToggle').checked) {
+      var ret = activeRetainer(); if (!ret) return;
+      ret.sharePin = ''; save(); renderAll(); toast('PIN removed.');
+    } else { $('pinValue').focus(); }
+  });
+  $('btnSavePin').addEventListener('click', function () {
+    var ret = activeRetainer(); if (!ret) return;
+    if (!$('pinToggle').checked) { ret.sharePin = ''; save(); renderAll(); toast('PIN removed.'); return; }
+    var pin = $('pinValue').value.replace(/\D/g, '');
+    if (pin.length < 4 || pin.length > 8) { toast('Use a 4–8 digit PIN.'); return; }
+    ret.sharePin = pin; save(); renderAll(); toast('PIN enabled. Links now ask for it first.');
+  });
+
+  /* =========================================================
+     Close cycle / reopen / print
+     ========================================================= */
+  function takeSnapshot(ret) {
+    var s = summary(ret, new Date());
+    return {
+      id: uid('c'), start: s.start, end: s.end, periodLabel: s.periodLabel,
+      hoursIncluded: s.hoursIncluded, rolloverIn: s.rolloverIn, cap: s.cap, used: s.used,
+      remaining: s.remaining, over: s.over,
+      entries: s.entries.map(function (e) { return { date: e.date, desc: e.desc, hours: round2(e.hours), category: e.category || 'Other', visible: e.visible !== false }; }),
+      categories: s.categories, closedAt: new Date().toISOString()
+    };
+  }
+  $('btnCloseCycle').addEventListener('click', function () {
+    var ret = activeRetainer(); if (!ret) return;
+    var snap = takeSnapshot(ret);
+    ret.cycles = (ret.cycles || []).filter(function (c) { return c.start !== snap.start; });
+    ret.cycles.push(snap);
+    save(); renderAll(); toast('Cycle closed. Snapshot saved for ' + fmtPeriodLabel(snap.end) + '.');
+  });
+  $('btnReopenCycle').addEventListener('click', function () {
+    var ret = activeRetainer(); if (!ret) return;
+    var s = summary(ret, new Date());
+    ret.cycles = (ret.cycles || []).filter(function (c) { return c.start !== s.start; });
+    save(); renderAll(); toast('Cycle reopened. The previous snapshot was removed.');
+  });
+  $('btnPrintStatement').addEventListener('click', function () {
+    var ret = activeRetainer(); if (!ret) return;
+    var s = summary(ret, new Date());
+    openPrint(ret, s.closed ? s.closed : s);
+  });
+  $('btnPrintStatement2').addEventListener('click', function () {
+    var ret = activeRetainer(); if (!ret) return;
+    var s = summary(ret, new Date());
+    openPrint(ret, s.closed ? s.closed : s);
+  });
+  $('closedList').addEventListener('click', function (ev) {
+    var btn = ev.target.closest('[data-print-cycle]');
+    if (!btn) return;
+    var ret = activeRetainer(); if (!ret) return;
+    var key = btn.getAttribute('data-print-cycle');
+    var snap = (ret.cycles || []).find(function (c) { return c.start === key; });
+    if (snap) openPrint(ret, snap);
+  });
+
+  var sheetOpen = false;
+  function openPrint(ret, data) {
+    var watermark = state.plan === 'free';
+    $('sheetHost').innerHTML = buildSheetHTML(ret, data, watermark);
+    $('ppSub').textContent = (data.company || ret.company || ret.clientName || 'Client') + ' · ' + (data.periodLabel || fmtPeriodLabel(data.end)) + (watermark ? ' · watermarked preview (Free)' : ' · clean copy (Solo)');
+    $('printOverlay').hidden = false;
+    document.body.style.overflow = 'hidden';
+    sheetOpen = true;
+  }
+  function closePrint() {
+    $('printOverlay').hidden = true;
+    document.body.style.overflow = '';
+    sheetOpen = false;
+  }
+  $('btnClosePrint').addEventListener('click', closePrint);
+  $('btnDoPrint').addEventListener('click', function () { window.print(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && sheetOpen) closePrint(); });
+
+  function buildSheetHTML(ret, d, watermark) {
+    var entries = (d.entries || []).filter(function (e) { return e.visible !== false; });
+    var cats = d.categories || {};
+    var catKeys = Object.keys(cats).sort(function (a, b) { return cats[b] - cats[a]; });
+    var compact = entries.length > 12;
+    var title = ret.company || ret.clientName || 'Client';
+    var subParts = [];
+    if (ret.clientName && ret.company) subParts.push('Attn: ' + ret.clientName);
+    if (ret.studioName) subParts.push('Prepared by ' + ret.studioName);
+    var total = round2(entries.reduce(function (a, e) { return a + (+e.hours || 0); }, 0));
+    var cap = d.cap != null ? d.cap : (+d.hoursIncluded + (+d.rolloverIn || 0));
+    var used = d.used != null ? d.used : total;
+    var remaining = d.remaining != null ? d.remaining : round2(cap - used);
+    var over = remaining < 0;
+    var hrsIncluded = d.hoursIncluded != null ? d.hoursIncluded : (ret.hoursPerCycle || 0);
+    var rollIn = d.rolloverIn || 0;
+    var pct = cap > 0 ? Math.round(used / cap * 100) : 0;
+
+    /* next cycle preview */
+    var nb = cycleBounds(ret, addDays(parseISO(d.end), 1));
+    var nextRoll = (ret.rolloverMax > 0) ? round2(Math.min(ret.rolloverMax, Math.max(0, hrsIncluded - used))) : 0;
+    var nextCap = round2(hrsIncluded + nextRoll);
+
+    var logRows = entries.length ? entries.map(function (e) {
+      return '<tr><td>' + esc(fmtDate(e.date, 'long')) + '</td><td>' + esc(e.desc) + '</td><td>' + esc(e.category || 'Other') + '</td><td class="num">' + esc(fmtH(e.hours)) + '</td></tr>';
+    }).join('') : '<tr><td colspan="4" style="color:#6E7278">No client-visible entries in this cycle.</td></tr>';
+
+    var catRows = catKeys.length ? catKeys.map(function (k) {
+      var v = cats[k];
+      return '<tr><td>' + esc(k) + '</td><td class="num">' + esc(fmtH(v)) + '</td><td class="num">' + (total > 0 ? Math.round(v / total * 100) : 0) + '%</td></tr>';
+    }).join('') : '<tr><td colspan="3" style="color:#6E7278">—</td></tr>';
+
+    var cblogo = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5" stroke="#14161A" stroke-width="1.8"/><path d="M15.6 8.6a4.7 4.7 0 1 0 0 6.8" stroke="#E2964A" stroke-width="2.2" stroke-linecap="round"/><circle cx="16.6" cy="12" r="1.3" fill="#14161A"/></svg>';
+
+    return '<div class="sheet' + (compact ? ' compact' : '') + '" id="a4Sheet">' +
+      '<div class="sh-head">' +
+        '<div class="sh-brand">' + cblogo + '<div><b>COREBRIDGE</b><span>RetainerLens · Monthly retainer statement</span></div></div>' +
+        '<div class="sh-meta"><b>' + esc(d.periodLabel || fmtPeriodLabel(d.end)) + '</b>' +
+          '<span>' + (d.closedAt ? 'Closed ' + esc(fmtDateTime(d.closedAt)) : 'Generated ' + esc(fmtDateTime(new Date()))) + '</span></div>' +
+      '</div>' +
+      '<h1>' + esc(title) + '</h1>' +
+      (subParts.length ? '<div class="sh-sub">' + esc(subParts.join(' · ')) + '</div>' : '') +
+      '<div class="sh-period">Statement period: ' + esc(fmtDate(d.start, 'long')) + ' – ' + esc(fmtDate(d.end, 'long')) +
+        ' · Resets ' + esc(fmtDate(addDays(parseISO(d.end), 1), 'long')) + (d.closedAt ? ' · Snapshot frozen at close' : ' · Live preview') + '</div>' +
+
+      '<div class="sh-sum">' +
+        '<div><span>Hours included</span><b>' + esc(fmtH(hrsIncluded)) + '</b><small>' + (rollIn > 0 ? '+ ' + esc(fmtH(rollIn)) + ' rollover = ' + esc(fmtH(cap)) + ' available' : 'no rollover this cycle') + '</small></div>' +
+        '<div><span>Used</span><b>' + esc(fmtH(used)) + '</b><small>' + pct + '% of ' + esc(fmtH(cap)) + '</small></div>' +
+        '<div class="' + (over ? 'neg' : '') + '"><span>' + (over ? 'Over limit' : 'Remaining') + '</span><b>' + esc(fmtH(over ? -remaining : remaining)) + '</b><small>' + (over ? 'additional work needs a new agreement' : 'available until ' + esc(fmtDate(d.end))) + '</small></div>' +
+        '<div><span>Rollover in</span><b>' + esc(fmtH(rollIn)) + '</b><small>' + (ret.rolloverMax > 0 ? 'cap ' + esc(fmtH(ret.rolloverMax)) : 'no rollover rule') + '</small></div>' +
+      '</div>' +
+
+      '<div class="sh-sec"><h2>Work log — client-visible entries</h2>' +
+        '<table><thead><tr><th style="width:22%">Date</th><th>Description</th><th style="width:18%">Category</th><th class="num" style="width:11%">Hours</th></tr></thead>' +
+        '<tbody>' + logRows + '</tbody>' +
+        '<tfoot><tr class="total"><td colspan="3">Total logged this cycle (client-visible)</td><td class="num">' + esc(fmtH(total)) + '</td></tr></tfoot></table></div>' +
+
+      '<div class="sh-cols" style="margin-top:12px">' +
+        '<div class="sh-sec" style="margin-top:0"><h2>By category</h2>' +
+          '<table><thead><tr><th>Category</th><th class="num">Hours</th><th class="num">Share</th></tr></thead><tbody>' + catRows + '</tbody></table></div>' +
+        '<div class="sh-sec" style="margin-top:0"><h2>Next cycle</h2>' +
+          '<div class="sh-next">' + esc(fmtDate(iso(nb.start), 'long')) + ' – ' + esc(fmtDate(iso(nb.end), 'long')) + '<br>' +
+          'Included: <b>' + esc(fmtH(hrsIncluded)) + '</b>' + (nextRoll > 0 ? ' + rollover <b>' + esc(fmtH(nextRoll)) + '</b>' : '') + ' → <b>' + esc(fmtH(nextCap)) + '</b> available<br>' +
+          'Resets ' + esc(fmtDate(iso(nb.next), 'long')) + '</div></div>' +
+      '</div>' +
+
+      '<div class="sh-note">Based on the entries entered in RetainerLens. This is a summary of hours you typed — not an invoice, not verification of time, and not legal advice.</div>' +
+      '<div class="sh-foot"><span>RetainerLens · COREBRIDGE · Generated ' + esc(fmtDateTime(d.closedAt || new Date())) + '</span><span>Operated by COREBRIDGE · bridgeco31@gmail.com</span></div>' +
+      (watermark ? '<div class="wm"><span>RETAINERLENS FREE · WATERMARKED PREVIEW</span></div>' : '') +
+      '</div>';
+  }
+
+  /* =========================================================
+     CSV import
+     ========================================================= */
+  function parseCSV(text) {
+    text = String(text || '').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+    var firstLine = text.split('\n')[0] || '';
+    var counts = [',', '\t', ';'].map(function (d) { return [d, firstLine.split(d).length - 1]; });
+    counts.sort(function (a, b) { return b[1] - a[1]; });
+    var delim = counts[0][1] > 0 ? counts[0][0] : ',';
+    var rows = [], row = [], cur = '', q = false;
+    for (var i = 0; i < text.length; i++) {
+      var ch = text[i];
+      if (q) {
+        if (ch === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; }
+        else cur += ch;
+      } else if (ch === '"') { q = true; }
+      else if (ch === delim) { row.push(cur); cur = ''; }
+      else if (ch === '\n') { row.push(cur); rows.push(row); row = []; cur = ''; }
+      else cur += ch;
+    }
+    if (cur.length || row.length) { row.push(cur); rows.push(row); }
+    return rows.filter(function (r) { return r.some(function (c) { return String(c).trim() !== ''; }); });
+  }
+  function validYMD(y, mo, d) {
+    if (!(mo >= 1 && mo <= 12) || !(d >= 1 && d <= 31) || y < 1990 || y > 2100) return null;
+    var dt = new Date(y, mo - 1, d);
+    if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return null;
+    return iso(dt);
+  }
+  function parseDateCell(raw, fmt) {
+    raw = String(raw || '').trim();
+    if (!raw) return null;
+    var m = raw.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/);
+    if (m && (fmt === 'auto' || fmt === 'iso')) return validYMD(+m[1], +m[2], +m[3]);
+    m = raw.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})/);
+    if (m) {
+      var a = +m[1], b = +m[2], y = +m[3]; if (y < 100) y += 2000;
+      var mo, d;
+      if (fmt === 'ddmmyyyy') { d = a; mo = b; }
+      else if (fmt === 'mmddyyyy') { mo = a; d = b; }
+      else { if (a > 12) { d = a; mo = b; } else { mo = a; d = b; } }
+      return validYMD(y, mo, d);
+    }
+    var dt = new Date(raw);
+    if (!isNaN(dt) && fmt === 'auto') return iso(dt);
+    return null;
+  }
+  function parseHoursCell(raw) {
+    var s = String(raw || '').trim();
+    if (!s) return 0;
+    var m = s.match(/^(\d+):(\d{2})(?::(\d{2}))?$/);
+    if (m) return round2((+m[1]) + (+m[2]) / 60 + (m[3] ? (+m[3]) / 3600 : 0));
+    m = s.match(/^(?:(\d+(?:\.\d+)?)\s*h)?\s*(?:(\d+(?:\.\d+)?)\s*m)?$/i);
+    if (m && (m[1] || m[2])) return round2((+(m[1] || 0)) + (+(m[2] || 0)) / 60);
+    var n = parseFloat(s.replace(',', '.'));
+    return isNaN(n) ? 0 : round2(n);
+  }
+
+  var csvParsed = { rows: [], cols: [], headerSig: '' };
+  function sampleCSV(kind) {
+    var ret = activeRetainer();
+    var b = ret ? cycleBounds(ret, new Date()) : { start: startOfDay(new Date()) };
+    function d(off) { return iso(addDays(b.start, off)); }
+    function md(off) { var dt = parseISO(d(off)); return pad(dt.getMonth() + 1) + '/' + pad(dt.getDate()) + '/' + dt.getFullYear(); }
+    if (kind === 'toggl') {
+      return 'User,Email,Client,Project,Task,Description,Start date,Start time,End date,End time,Duration,Billable\n' +
+        'Sarah,sarah@acme.com,ACME Outdoors,Retainer,Design,Landing page — mobile polish,' + d(2) + ',09:00:00,' + d(2) + ',11:30:00,02:30:00,Yes\n' +
+        'Sarah,sarah@acme.com,ACME Outdoors,Retainer,Strategy,Launch checklist review,' + d(4) + ',13:00:00,' + d(4) + ',14:00:00,01:00:00,Yes\n' +
+        'Sarah,sarah@acme.com,ACME Outdoors,Retainer,Development,Pricing table tweak,' + d(6) + ',10:00:00,' + d(6) + ',12:00:00,02:00:00,Yes\n' +
+        'Sarah,sarah@acme.com,ACME Outdoors,Retainer,Meetings,Client sync,' + d(8) + ',15:00:00,' + d(8) + ',15:45:00,00:45:00,Yes';
+    }
+    if (kind === 'harvest') {
+      return 'Date,Client,Project,Task,Notes,Hours,Billable?,Invoiced?,First Name,Last Name,Employee,External Reference\n' +
+        d(2) + ',ACME Outdoors,Retainer,Design,Case study layout,2.5,Yes,No,Sarah,Mitchell,Alex, \n' +
+        d(4) + ',ACME Outdoors,Retainer,Development,Footer spacing fix,1.25,Yes,No,Sarah,Mitchell,Alex,\n' +
+        d(6) + ',ACME Outdoors,Retainer,Admin,Monthly planning notes,0.5,No,No,Sarah,Mitchell,Alex,\n' +
+        d(8) + ',ACME Outdoors,Retainer,Meetings,Weekly call + notes,1.0,Yes,No,Sarah,Mitchell,Alex,';
+    }
+    if (kind === 'clockify') {
+      return 'Project,Client,Description,Start Date,Start Time,End Date,End Time,Duration,Billable\n' +
+        'Retainer,ACME Outdoors,Email newsletter header,' + md(2) + ',09:00:00,' + md(2) + ',10:30:00,01:30:00,Yes\n' +
+        'Retainer,ACME Outdoors,Product card layout,' + md(4) + ',11:00:00,' + md(4) + ',13:00:00,02:00:00,Yes\n' +
+        'Retainer,ACME Outdoors,Internal QA pass,' + md(6) + ',14:00:00,' + md(6) + ',14:30:00,00:30:00,No';
+    }
+    return '';
+  }
+
+  $('btnCsv').addEventListener('click', function () {
+    if (state.plan === 'free') {
+      toast('CSV import is part of Solo. Unlock Solo in this demo from the plan chip.');
+      return;
+    }
+    $('csvText').value = ''; $('csvStatus').textContent = ''; $('csvPrevWrap').hidden = true;
+    $('mapWrap').hidden = true; $('csvImport').disabled = true;
+    csvParsed = { rows: [], cols: [], headerSig: '' };
+    $('csvDlg').showModal();
+    setTimeout(function () { $('csvText').focus(); }, 30);
+  });
+  $('csvCancel').addEventListener('click', function () { $('csvDlg').close(); });
+  document.querySelectorAll('[data-csv-sample]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      $('csvText').value = sampleCSV(b.getAttribute('data-csv-sample'));
+      detectCSV();
+    });
+  });
+  $('csvFile').addEventListener('change', function (ev) {
+    var f = ev.target.files && ev.target.files[0]; if (!f) return;
+    var fr = new FileReader();
+    fr.onload = function () { $('csvText').value = String(fr.result || ''); detectCSV(); };
+    fr.readAsText(f);
+  });
+  $('csvText').addEventListener('input', function () { if ($('csvText').value.trim()) detectCSV(); });
+
+  var DATE_RE = /date/i, DESC_RE = /^(description|notes?|task)$/i, HOURS_RE = /^(hours?|duration)$/i, CAT_RE = /^(category|task|project)$/i;
+  function detectCSV() {
+    var text = $('csvText').value;
+    if (!text.trim()) { $('mapWrap').hidden = true; $('csvPrevWrap').hidden = true; $('csvStatus').textContent = ''; $('csvImport').disabled = true; return; }
+    var rows = parseCSV(text);
+    if (rows.length < 2) { $('mapWrap').hidden = true; $('csvPrevWrap').hidden = true; $('csvStatus').textContent = 'Need a header row and at least one data row.'; $('csvImport').disabled = true; return; }
+    var header = rows[0].map(function (h) { return String(h).trim(); });
+    var looksLikeDate = header.some(function (h) { return /^\d{1,4}[\/.\-]\d{1,2}[\/.\-]\d{2,4}/.test(h); });
+    var hasHeader = !looksLikeDate && header.some(function (h) { return /date|desc|note|hours|duration|task|project|client/i.test(h); });
+    var cols = hasHeader ? header : rows[0].map(function (_, i) { return 'Column ' + (i + 1); });
+    var dataRows = hasHeader ? rows.slice(1) : rows;
+    var sig = cols.join('|');
+    csvParsed = { rows: dataRows, cols: cols, headerSig: sig };
+
+    var saved = state.mapping && state.mapping.sig === sig ? state.mapping : null;
+    var dateIdx = -1, descIdx = -1, hrsIdx = -1, catIdx = -1, dateFmt = 'auto';
+    if (saved) {
+      dateIdx = saved.cols.date; descIdx = saved.cols.desc; hrsIdx = saved.cols.hours; catIdx = saved.cols.cat; dateFmt = saved.dateFormat || 'auto';
+    } else {
+      cols.forEach(function (c, i) { if (dateIdx < 0 && DATE_RE.test(c)) dateIdx = i; });
+      /* Toggl has "Start date" and "End date" — prefer Start date */
+      cols.forEach(function (c, i) { if (/start\s*date/i.test(c)) dateIdx = i; });
+      cols.forEach(function (c, i) { if (descIdx < 0 && DESC_RE.test(c)) descIdx = i; });
+      cols.forEach(function (c, i) { if (hrsIdx < 0 && HOURS_RE.test(c)) hrsIdx = i; });
+      cols.forEach(function (c, i) { if (i !== descIdx && catIdx < 0 && CAT_RE.test(c)) catIdx = i; });
+      if (dateIdx < 0) dateIdx = 0;
+      if (descIdx < 0) descIdx = cols.length > 1 ? 1 : 0;
+      if (hrsIdx < 0) hrsIdx = cols.length - 1;
+      if (catIdx < 0) catIdx = -1;
+    }
+    function fillSel(sel, val) {
+      sel.innerHTML = cols.map(function (c, i) { return '<option value="' + i + '">' + esc(c) + '</option>'; }).join('') +
+        (sel.id === 'csvMapCat' ? '<option value="-1">— none —</option>' : '');
+      sel.value = String(val);
+    }
+    fillSel($('csvMapDate'), dateIdx);
+    fillSel($('csvMapDesc'), descIdx);
+    fillSel($('csvMapHours'), hrsIdx);
+    fillSel($('csvMapCat'), catIdx);
+    $('csvDateFormat').value = dateFmt;
+    $('mapWrap').hidden = false;
+    previewCSV();
+  }
+  function currentMapping() {
+    return {
+      cols: {
+        date: parseInt($('csvMapDate').value, 10), desc: parseInt($('csvMapDesc').value, 10),
+        hours: parseInt($('csvMapHours').value, 10), cat: parseInt($('csvMapCat').value, 10)
+      },
+      dateFormat: $('csvDateFormat').value
+    };
+  }
+  function parsedRowsFromMapping() {
+    var m = currentMapping(), out = [], skipped = 0;
+    csvParsed.rows.forEach(function (r) {
+      var date = parseDateCell(r[m.cols.date], m.dateFormat);
+      var hrs = parseHoursCell(r[m.cols.hours]);
+      var desc = String(r[m.cols.desc] || '').trim();
+      if (!date || !(hrs > 0)) { skipped++; return; }
+      out.push({
+        date: date, desc: desc || 'Imported time', hours: hrs,
+        category: (m.cols.cat >= 0 && String(r[m.cols.cat] || '').trim()) ? String(r[m.cols.cat]).trim() : 'Imported',
+        visible: true
+      });
+    });
+    return { rows: out, skipped: skipped };
+  }
+  function previewCSV() {
+    var res = parsedRowsFromMapping();
+    var p = res.rows;
+    $('csvStatus').innerHTML = '<b>' + p.length + '</b> row' + (p.length === 1 ? '' : 's') + ' ready to import' +
+      (res.skipped ? ' · ' + res.skipped + ' skipped (no valid date or hours)' : '') +
+      ' · total ' + esc(fmtH(p.reduce(function (a, x) { return a + x.hours; }, 0)));
+    $('csvPrevWrap').hidden = p.length === 0;
+    $('csvPrevHead').innerHTML = '<tr><th>Date</th><th>Description</th><th>Category</th><th style="text-align:right">Hours</th></tr>';
+    $('csvPrevBody').innerHTML = p.slice(0, 6).map(function (x) {
+      return '<tr><td>' + esc(fmtDate(x.date, 'long')) + '</td><td>' + esc(x.desc) + '</td><td>' + esc(x.category) + '</td><td style="text-align:right">' + esc(fmtH(x.hours)) + '</td></tr>';
+    }).join('');
+    $('csvImport').disabled = p.length === 0;
+    $('csvImport').textContent = p.length ? 'Import ' + p.length + ' entr' + (p.length === 1 ? 'y' : 'ies') : 'Import entries';
+  }
+  ['csvMapDate', 'csvMapDesc', 'csvMapHours', 'csvMapCat', 'csvDateFormat'].forEach(function (id) {
+    $(id).addEventListener('change', function () { if (csvParsed.rows.length || csvParsed.cols.length) previewCSV(); });
+  });
+  $('csvImport').addEventListener('click', function () {
+    var ret = activeRetainer(); if (!ret) return;
+    var res = parsedRowsFromMapping();
+    if (!res.rows.length) return;
+    ret.entries = ret.entries || [];
+    res.rows.forEach(function (x) {
+      ret.entries.push({ id: uid('e'), date: x.date, desc: x.desc, hours: x.hours, category: x.category, visible: true, createdAt: Date.now() });
+    });
+    var m = currentMapping();
+    state.mapping = { sig: csvParsed.headerSig, cols: m.cols, dateFormat: m.dateFormat };
+    save();
+    $('csvDlg').close();
+    renderAll();
+    toast('Imported ' + res.rows.length + ' entr' + (res.rows.length === 1 ? 'y' : 'ies') + '. Column mapping saved.');
+  });
+
+  /* =========================================================
+     Plan switch (demo) / export / misc
+     ========================================================= */
+  function setPlan(plan) {
+    state.plan = plan === 'solo' ? 'solo' : 'free';
+    save(); renderAll();
+    if ($('planDlg').open) $('planDlg').close();
+    toast(state.plan === 'solo' ? 'Solo unlocked in this demo — CSV import and clean statements are on.' : 'Switched to Free (demo).');
+  }
+  $('planChip').addEventListener('click', function () { $('planDlg').showModal(); });
+  $('planFree').addEventListener('click', function () { setPlan('free'); });
+  $('planSolo').addEventListener('click', function () { setPlan('solo'); });
+  $('planClose').addEventListener('click', function () { $('planDlg').close(); });
+
+  $('btnNewRetainer').addEventListener('click', function () { openRetainerDlg(null); });
+  $('btnSideNew').addEventListener('click', function () { openRetainerDlg(null); });
+  $('emptyNew').addEventListener('click', function () { openRetainerDlg(null); });
+  $('btnEditRetainer').addEventListener('click', function () { var r = activeRetainer(); if (r) openRetainerDlg(r); });
+  function loadSample() { seedSample(); renderAll(); toast('Sample data loaded — 20 h retainer with 6 entries.'); }
+  $('btnSampleData').addEventListener('click', loadSample);
+  $('emptySample').addEventListener('click', loadSample);
+  $('sideList').addEventListener('click', function (ev) {
+    var btn = ev.target.closest('[data-open-retainer]');
+    if (!btn) return;
+    state.activeId = btn.getAttribute('data-open-retainer');
+    saveLocal(); renderAll();
+  });
+  $('btnExport').addEventListener('click', function () {
+    var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'retainerlens-export.json';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    toast('Exported all data as JSON.');
+  });
+
+  /* brand logo slot */
+  document.querySelectorAll('.cb-brand[data-cb-logo]').forEach(function (slot) {
+    var img = slot.querySelector('.cb-logo-img');
+    var src = slot.getAttribute('data-cb-logo');
+    if (!img || !src) return;
+    fetch(src, { method: 'HEAD' }).then(function (r) {
+      if (!r.ok) return;
+      img.addEventListener('load', function () { img.hidden = false; var fb = slot.querySelector('.cb-logo-fallback'); if (fb) fb.hidden = true; slot.classList.add('has-logo'); });
+      img.src = src;
+    }).catch(function () {});
+  });
+
+  /* =========================================================
+     Boot
+     ========================================================= */
+  if (qs.get('demo') === '1' && !state.retainers.length) seedSample();
+  if (!state.activeId && state.retainers.length) state.activeId = state.retainers[0].id;
+  renderAll();
+  cloudBoot();
+
+  /* expose a small surface for QA */
+  window.RL = {
+    getState: function () { return state; },
+    summary: summary, cycleBounds: cycleBounds, parseCSV: parseCSV,
+    parseDateCell: parseDateCell, parseHoursCell: parseHoursCell,
+    seedSample: seedSample, setPlan: setPlan
+  };
+})();
+</script>
+</body>
+</html>

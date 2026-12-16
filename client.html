@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Retainer hours — client view</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--paper:#F7F5F0;--card:#fff;--ink:#14161A;--muted:#6E7278;--soft:#9A9EA4;--line:#E7E2D8;--amber:#E2964A;--amber-ink:#8A5520;--green:#3A8A5C;--green-bg:#E8F1EA;--red:#B4472F;--red-bg:#FAEDE7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:600px;margin:0 auto;padding:0 18px}
+header.top{background:rgba(247,245,240,.9);border-bottom:1px solid var(--line)}
+.top-in{display:flex;align-items:center;gap:10px;height:56px}
+.cb-brand{display:inline-flex;align-items:center;gap:7px;font-weight:650;letter-spacing:.02em;font-size:11.5px;white-space:nowrap}
+.cb-logo-img{height:26px;width:auto;display:block;border-radius:5px}
+.cb-logo-fallback{display:inline-flex;align-items:center;gap:6px}
+.slash{color:#CFC9BC}
+.mark{display:inline-flex;align-items:center;gap:7px;font-weight:650;font-size:14.5px;letter-spacing:-.01em}
+.mark i{width:13px;height:13px;border-radius:4px;background:var(--amber);display:inline-block}
+.spacer{flex:1}
+.pill{font-size:11.5px;font-weight:650;padding:4px 9px;border-radius:999px;background:#F1EEE6;color:#5A5E64;white-space:nowrap}
+main{padding:20px 0 40px}
+.proj h1{font-size:22px;line-height:1.2;margin:0;font-weight:660;letter-spacing:-.015em}
+.proj .co{color:var(--muted);font-size:13px;margin-top:4px}
+.hero-card{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 18px 16px;box-shadow:0 20px 50px -34px rgba(20,22,26,.35)}
+.gauge{display:flex;align-items:center;gap:16px}
+.gauge svg{flex:none;display:block}
+.g-center{flex:1;min-width:0}
+.g-big{font-size:30px;font-weight:670;letter-spacing:-.03em;line-height:1.1}
+.g-big small{font-size:13px;font-weight:500;color:var(--muted);letter-spacing:0}
+.g-sub{font-size:13px;color:var(--muted);margin-top:4px}
+.g-note{margin-top:12px;padding-top:12px;border-top:1px solid #F1EEE7;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--soft)}
+.alert{margin-top:12px;border-radius:10px;padding:10px 12px;font-size:13px;background:var(--red-bg);color:var(--red);border:1px solid #ECD3C8}
+.roll{margin-top:10px;background:#FBFAF6;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:12.5px;color:#4C5057}
+h2{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);margin:24px 0 8px;font-weight:660}
+.log{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.row{display:flex;gap:12px;padding:12px 14px;border-bottom:1px solid #F1EEE7;align-items:baseline}
+.row:last-child{border-bottom:none}
+.row .d{width:52px;flex:none;color:var(--soft);font-size:12px;font-variant-numeric:tabular-nums}
+.row .b{flex:1;min-width:0}
+.row .t{font-size:13.5px;color:#2F3339;overflow-wrap:anywhere}
+.row .from{font-size:11px;color:var(--soft);margin-top:2px}
+.row .h{font-weight:640;font-size:13.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cat{display:inline-block;font-size:10.5px;font-weight:650;color:var(--amber-ink);background:#FDF1E3;border-radius:4px;padding:1px 6px;margin-left:6px}
+.empty{padding:22px 14px;color:var(--muted);font-size:13.5px;text-align:center}
+.foot{margin-top:26px;color:var(--soft);font-size:11.5px;line-height:1.6;border-top:1px solid var(--line);padding-top:16px}
+.foot b{color:var(--muted);font-weight:600}
+.pin-card{margin-top:24px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
+.pin-card h1{font-size:19px;margin:0 0 6px;letter-spacing:-.01em}
+.pin-card p{color:var(--muted);font-size:13.5px;margin:0 0 14px}
+.pin-row{display:flex;gap:8px}
+input[type=password]{flex:1;min-width:0;border:1px solid var(--line);border-radius:9px;padding:11px 12px;font:inherit;letter-spacing:.2em}
+input[type=password]:focus{outline:2px solid var(--amber);outline-offset:1px;border-color:transparent}
+button{font:inherit;font-weight:640;font-size:14px;border-radius:9px;padding:11px 16px;background:var(--ink);color:#fff;border:none;cursor:pointer}
+.err{color:var(--red);font-size:12.5px;margin-top:8px;min-height:18px}
+[hidden]{display:none!important}
+@media (max-width:420px){.gauge{gap:8px}.g-big{font-size:26px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap top-in">
+  <span class="cb-brand" data-cb-logo="assets/corebridge_logo.png" title="COREBRIDGE">
+    <img class="cb-logo-img" alt="" hidden>
+    <span class="cb-logo-fallback">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5" stroke="#14161A" stroke-width="1.8"/><path d="M15.6 8.6a4.7 4.7 0 1 0 0 6.8" stroke="#E2964A" stroke-width="2.2" stroke-linecap="round"/><circle cx="16.6" cy="12" r="1.3" fill="#14161A"/></svg>
+
+    </span>
+
+    <span class="cb-word">COREBRIDGE</span>
+  </span>
+  <span class="slash">/</span>
+  <span class="mark"><i></i>RetainerLens</span>
+  <div class="spacer"></div>
+  <span class="pill" id="statusPill">Client view</span>
+</div></header>
+
+<main class="wrap">
+  <div id="loading" hidden>
+    <div class="pin-card"><h1>Loading this cycle…</h1><p>Fetching the latest hours from your studio’s RetainerLens link.</p></div>
+  </div>
+
+  <div id="pinGate" hidden>
+    <div class="pin-card">
+      <h1>This link is PIN-protected</h1>
+      <p>Enter the PIN your studio shared with you.</p>
+      <form id="pinForm" autocomplete="off">
+        <div class="pin-row">
+          <input type="password" id="pinInput" inputmode="numeric" maxlength="8" placeholder="PIN" aria-label="PIN">
+          <button type="submit">Open</button>
+        </div>
+        <div class="err" id="pinErr" role="alert"></div>
+      </form>
+    </div>
+  </div>
+
+  <div id="errorBox" hidden>
+    <div class="pin-card">
+      <h1>This link isn’t available</h1>
+      <p id="errorText">The link may have been regenerated by the studio.</p>
+      <a href="client.html?demo=1">Open the sample client view →</a>
+    </div>
+  </div>
+
+  <div id="view" hidden>
+    <div class="proj">
+      <h1 id="clientTitle"></h1>
+      <div class="co" id="clientSub"></div>
+    </div>
+
+    <div class="hero-card">
+      <div class="gauge">
+        <svg id="gaugeSvg" width="112" height="112" viewBox="0 0 112 112" aria-hidden="true">
+          <circle cx="56" cy="56" r="44" fill="none" stroke="#ECE8DE" stroke-width="12"/>
+          <circle id="gaugeArc" cx="56" cy="56" r="44" fill="none" stroke="#E2964A" stroke-width="12" stroke-linecap="round"
+                  stroke-dasharray="276.46" stroke-dashoffset="276.46" transform="rotate(-90 56 56)"/>
+          <text id="gaugePct" x="56" y="61" text-anchor="middle" font-size="16" font-weight="650" fill="#14161A">0%</text>
+        </svg>
+        <div class="g-center">
+          <div class="g-big" id="gLeft"></div>
+          <div class="g-sub" id="gSub"></div>
+          <div class="g-sub" id="gPace"></div>
+        </div>
+      </div>
+      <div id="overBox" class="alert" hidden></div>
+      <div id="rollBox" class="roll" hidden></div>
+      <div class="g-note">
+        <span id="periodText"></span>
+        <span id="updatedText"></span>
+      </div>
+    </div>
+
+    <h2>Work log — this cycle</h2>
+    <div class="log" id="logList"></div>
+
+    <div class="foot">
+      <b>Read-only view.</b> Hours are the numbers entered by <span id="studioName">the studio</span>. This page is a record, not an invoice. Questions about the work? Reply to the studio directly.<br><br>
+      Operated by COREBRIDGE · <a href="mailto:bridgeco31@gmail.com">bridgeco31@gmail.com</a>
+    </div>
+  </div>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  var qs = new URLSearchParams(location.search);
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* ---------- brand logo slot (same contract as landing) ---------- */
+  document.querySelectorAll('.cb-brand[data-cb-logo]').forEach(function (slot) {
+    var img = slot.querySelector('.cb-logo-img');
+    var src = slot.getAttribute('data-cb-logo');
+    if (!img || !src) return;
+    fetch(src, { method: 'HEAD' }).then(function (r) {
+      if (!r.ok) return;
+      img.addEventListener('load', function () { img.hidden = false; var fb = slot.querySelector('.cb-logo-fallback'); if (fb) fb.hidden = true; slot.classList.add('has-logo'); });
+      img.src = src;
+    }).catch(function () {});
+  });
+
+  function fnv(str) {
+    var h = 0x811c9dc5;
+    for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = (h * 0x01000193) >>> 0; }
+    return ('00000000' + h.toString(16)).slice(-8);
+  }
+  function b64urlDecode(s) {
+    s = s.replace(/-/g, '+').replace(/_/g, '/');
+    while (s.length % 4) s += '=';
+    var bin = atob(s);
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+  function fmtH(n) {
+    var v = Math.round(n * 100) / 100;
+    return (Math.abs(v - Math.round(v)) < 0.005 ? String(Math.round(v)) : v.toFixed(1).replace(/\.0$/, '')) + ' h';
+  }
+  function parseISO(s) { var p = String(s).split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function fmtShort(s) {
+    var d = parseISO(s);
+    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  }
+  function fmtLong(s) {
+    var d = parseISO(s);
+    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  }
+  function esc(str) {
+    return String(str == null ? '' : str).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  var DEMO = {
+    v: 1,
+    client: 'ACME Outdoors',
+    company: 'Northline Studio · Monthly retainer',
+    studio: 'Northline Studio',
+    h: 20, rollover: 0, cap: 20, used: 14.5,
+    start: '2026-12-01', end: '2026-12-31', resetLabel: 'Jan 1, 2027',
+    updatedAt: 'Dec 16, 2026, 9:40 AM',
+    entries: [
+      { d: '2026-12-12', t: 'Brand film — end card revision', c: 'Design', h: 2.0 },
+      { d: '2026-12-10', t: 'Landing page — hero and pricing section', c: 'Design', h: 4.5 },
+      { d: '2026-12-08', t: 'Weekly call + notes', c: 'Meeting', h: 1.0 },
+      { d: '2026-12-05', t: 'Pricing page build', c: 'Development', h: 3.0 },
+      { d: '2026-12-03', t: 'Positioning workshop', c: 'Strategy', h: 2.0 },
+      { d: '2026-12-02', t: 'Homepage wireframes', c: 'Design', h: 2.0 }
+    ],
+    updatedTs: 1765892400000
+  };
+
+  var payload = null;
+  var pinNeeded = false;
+
+  function show(id) { ['loading', 'pinGate', 'errorBox', 'view'].forEach(function (x) { $(x).hidden = (x !== id); }); }
+
+  function boot() {
+    if (qs.get('demo') === '1' || (!qs.get('d') && !qs.get('r'))) {
+      payload = DEMO;
+      checkPin();
+      return;
+    }
+    if (qs.get('d')) {
+      try {
+        var p = JSON.parse(b64urlDecode(qs.get('d')));
+        if (!p || typeof p.h !== 'number' || !Array.isArray(p.entries)) throw new Error('bad payload');
+        payload = p;
+        checkPin();
+      } catch (e) {
+        $('errorText').textContent = 'This link is incomplete or was cut off in a message. Ask the studio to send the client link again.';
+        show('errorBox');
+      }
+      return;
+    }
+    /* Server mode: /client.html?r=slug&t=token — fetch live from the Worker API */
+    show('loading');
+    var slug = qs.get('r'), token = qs.get('t') || '';
+    fetch('api/public/retainer?slug=' + encodeURIComponent(slug) + '&t=' + encodeURIComponent(token), { headers: { 'accept': 'application/json' } })
+      .then(function (r) { if (!r.ok) throw new Error('status ' + r.status); return r.json(); })
+      .then(function (data) { payload = data; checkPin(); })
+      .catch(function () {
+        $('errorText').textContent = 'This link is no longer active. The studio may have regenerated it, or the hosted API is not connected yet.';
+        show('errorBox');
+      });
+  }
+
+  function checkPin() {
+    pinNeeded = !!payload.pin;
+    if (pinNeeded) { show('pinGate'); setTimeout(function () { $('pinInput').focus(); }, 30); }
+    else render(payload);
+  }
+
+  $('pinForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var v = $('pinInput').value.trim();
+    if (v && fnv(v) === payload.ph) { $('pinErr').textContent = ''; render(payload); }
+    else { $('pinErr').textContent = 'That PIN doesn’t match. Check the message from your studio and try again.'; }
+  });
+
+  function render(p) {
+    document.title = p.client + ' — retainer hours · RetainerLens';
+    $('clientTitle').textContent = p.client;
+    $('clientSub').textContent = p.company || '';
+    $('studioName').textContent = p.studio || 'the studio';
+
+    var cap = typeof p.cap === 'number' ? p.cap : p.h + (p.rollover || 0);
+    var used = Math.max(0, +p.used || 0);
+    var remaining = Math.round((cap - used) * 100) / 100;
+    var over = remaining < 0;
+    var pct = cap > 0 ? Math.min(100, Math.max(0, used / cap * 100)) : 0;
+
+    var arc = $('gaugeArc');
+    var C = 2 * Math.PI * 44; /* 276.46 */
+    arc.setAttribute('stroke-dasharray', C.toFixed(2));
+    arc.setAttribute('stroke-dashoffset', (C * (1 - pct / 100)).toFixed(2));
+    arc.setAttribute('stroke', over ? '#B4472F' : (pct >= 80 ? '#E2964A' : '#3A8A5C'));
+    $('gaugePct').textContent = Math.round(pct) + '%';
+
+    if (over) {
+      $('gLeft').innerHTML = fmtH(-remaining) + ' <small>over the limit</small>';
+      $('overBox').hidden = false;
+      $('overBox').textContent = 'This cycle is ' + fmtH(-remaining) + ' over the ' + fmtH(cap) + ' agreed. Any additional work needs a new agreement with ' + (p.studio || 'the studio') + '.';
+      $('statusPill').textContent = 'Over limit';
+      $('statusPill').style.background = '#FAEDE7'; $('statusPill').style.color = '#B4472F';
+    } else {
+      $('gLeft').innerHTML = fmtH(remaining) + ' <small>left of ' + fmtH(cap) + '</small>';
+      $('overBox').hidden = true;
+      $('statusPill').textContent = pct >= 80 ? 'Almost used' : 'This cycle';
+      if (pct >= 80) { $('statusPill').style.background = '#FDF1E3'; $('statusPill').style.color = '#8A5520'; }
+    }
+    $('gSub').textContent = fmtH(used) + ' used · resets ' + (p.resetLabel || fmtLong(p.end));
+
+    /* Pace note (only when the cycle is still running) */
+    var pace = '';
+    try {
+      var start = parseISO(p.start), end = parseISO(p.end), now = new Date();
+      now = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      if (now >= start && now <= end) {
+        var totalDays = Math.round((end - start) / 86400000) + 1;
+        var elapsed = Math.round((now - start) / 86400000) + 1;
+        if (!over) {
+          var projected = used / Math.max(1, elapsed) * totalDays;
+          pace = projected > cap
+            ? 'At this pace: about ' + fmtH(projected) + ' by ' + fmtShort(p.end) + ' — over the limit.'
+            : 'At this pace: about ' + fmtH(projected) + ' by ' + fmtShort(p.end) + '.';
+        }
+      }
+    } catch (e) { pace = ''; }
+    $('gPace').textContent = pace;
+
+    if (p.rollover > 0) {
+      $('rollBox').hidden = false;
+      $('rollBox').textContent = 'Includes ' + fmtH(p.rollover) + ' rolled over from last cycle · ' + fmtH(p.h) + ' this cycle + ' + fmtH(p.rollover) + ' rollover = ' + fmtH(cap) + ' available.';
+    } else { $('rollBox').hidden = true; }
+
+    $('periodText').textContent = fmtLong(p.start) + ' – ' + fmtLong(p.end);
+    $('updatedText').textContent = 'Updated ' + (p.updatedAt || 'just now');
+
+    var list = $('logList');
+    var entries = (p.entries || []).slice().sort(function (a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : 0; });
+    if (!entries.length) {
+      list.innerHTML = '<div class="empty">No time logged in this cycle yet.</div>';
+    } else {
+      list.innerHTML = entries.map(function (e) {
+        return '<div class="row"><span class="d">' + esc(fmtShort(e.d)) + '</span>' +
+          '<div class="b"><div class="t">' + esc(e.t) + (e.c ? '<span class="cat">' + esc(e.c) + '</span>' : '') + '</div></div>' +
+          '<span class="h">' + esc(fmtH(e.h)) + '</span></div>';
+      }).join('');
+    }
+    show('view');
+  }
+
+  boot();
+  window.RL_CLIENT = { getPayload: function () { return payload; }, fmtH: fmtH, fnv: fnv };
+})();
+</script>
+</body>
+</html>
