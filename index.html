@@ -5,6 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RetainerLens — show your client exactly how many retainer hours are left</title>
 <meta name="description" content="RetainerLens gives every monthly retainer client one bookmarkable link that shows hours used, hours left, the reset date and this cycle's work log — no client login. Close the month with a one-page A4 statement.">
+<!-- Open Graph / Twitter Card -->
+<meta property="og:site_name" content="COREBRIDGE">
+<meta property="og:type" content="website">
+<meta property="og:title" content="RetainerLens — how many retainer hours are left?">
+<meta property="og:description" content="One client link shows hours used, hours left, the reset date and this cycle's work log. No client login. Free for one retainer, no card.">
+<meta property="og:url" content="https://ktown999.github.io/retainerlens/">
+<meta property="og:image" content="https://ktown999.github.io/retainerlens/assets/og-retainerlens.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="RetainerLens: a client link showing 5.5 h left of 20 h with the work log beneath.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="RetainerLens — how many retainer hours are left?">
+<meta name="twitter:description" content="One client link shows hours used, hours left, the reset date and this cycle's work log. No client login. Free for one retainer, no card.">
+<meta name="twitter:image" content="https://ktown999.github.io/retainerlens/assets/og-retainerlens.png">
 <link rel="icon" href="data:,">
 <style>
 :root{
@@ -217,7 +232,7 @@ dialog::backdrop{background:rgba(16,17,20,.45)}
     <p class="sub">Built for the studio that bills a monthly retainer. It records the hours you enter; it does not issue invoices or move money.</p>
     <div class="grid3">
       <div class="step"><div class="n">01</div><h3>Set the retainer, log the time</h3><p class="sub">Client, hours per cycle, reset day, rollover cap and an optional display rate. Add entries by hand, or paste a CSV export from Toggl, Harvest or Clockify and map the columns once.</p></div>
-      <div class="step"><div class="n">02</div><h3>Send one read-only link</h3><p class="sub">Your client opens it without an account and sees hours used, hours left, the reset date and the work log in about three seconds. PIN optional, regenerate to revoke.</p></div>
+      <div class="step"><div class="n">02</div><h3>Send one read-only link</h3><p class="sub">Your client opens it without an account and sees hours used, hours left, the reset date and the work log in about three seconds. PIN optional; regenerate for a fresh link.</p></div>
       <div class="step"><div class="n">03</div><h3>Close the cycle</h3><p class="sub">Hit close to freeze the cycle, then print or save a one-page A4 statement with the log, category totals and next cycle preview. Past cycles never change.</p></div>
     </div>
   </div>
@@ -328,8 +343,9 @@ dialog::backdrop{background:rgba(16,17,20,.45)}
   <div class="wrap">
     <h2>Questions</h2>
     <div class="faq">
-      <details open><summary>Does my client need an account?</summary><p>No. You send one link. It opens a read-only page with the gauge, the reset date and the work log. No sign-up, no password, no app. An optional PIN can sit in front of it, and regenerating the link revokes the old one.</p></details>
-      <details><summary>Where is my data kept?</summary><p>In the live product, each workspace is stored in Cloudflare D1 behind an email sign-in link. In this local build, everything stays in your browser’s storage, so you can open it without an account and export your data as JSON at any time.</p></details>
+      <details open><summary>Does my client need an account?</summary><p>No. You send one link. It opens a read-only page with the gauge, the reset date and the work log. No sign-up, no password, no app. An optional PIN can sit in front of it.</p></details>
+      <details><summary>Where is my data kept?</summary><p>In this build everything stays in your browser’s storage — nothing is uploaded, and you can export JSON at any time. The link you send is a snapshot of the retainer at the moment you copied it, so copy a fresh link after you log more time. A hosted version with live links and a shared workspace is in progress; we will say so here when it ships, with a date.</p></details>
+      <details><summary>Can I revoke a link?</summary><p>Regenerating a link gives you a new one for future sends. In this browser-only build an old link keeps working as the snapshot it was, so treat a sent link as sent. Live revocation arrives with the hosted version.</p></details>
       <details><summary>Does RetainerLens send invoices or process payments?</summary><p>No. It is a record of hours you entered. There are no invoices, billing, tax or accounting features — it never charges your client and never touches money.</p></details>
       <details><summary>Which time trackers can I import from?</summary><p>Paste a CSV export from Toggl, Harvest or Clockify. RetainerLens detects the columns, lets you map them once, and remembers the mapping for next month. Manual entry is always available.</p></details>
       <details><summary>Why is the free plan not a “free trial”?</summary><p>Because your files and browser data do not expire. Free means one retainer, manual entry, a read-only client link and a watermarked statement preview — with no end date. Paid adds CSV import, more retainers, clean PDFs and alerts.</p></details>
