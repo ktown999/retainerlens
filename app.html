@@ -500,7 +500,6 @@ dialog::backdrop{background:rgba(16,17,20,.42)}
   var qs = new URLSearchParams(location.search);
   var LS_KEY = 'rl_state_v1';
   var CLOUD = qs.get('cloud') === '1';
-  var DEMO = qs.get('demo_key') === 'solo' ? 'solo' : null;   /* testing switch only — never saved */
   var EDITION = '';   /* the paid delivery build sets 'solo'; the public build stays free until a licence is entered */
 
   function esc(s) {
@@ -639,7 +638,6 @@ dialog::backdrop{background:rgba(16,17,20,.42)}
   function licClear() { try { localStorage.removeItem(LIC_FAIL); } catch (e) {} }
   function licenceActive(l) { return !!(l && l.kind === 'solo' && !(l.expiresAt && new Date(l.expiresAt) <= new Date())); }
   function isPaid() {
-    if (DEMO === 'solo') return true;
     if (EDITION === 'solo') return true;
     if (state.cloud && state.plan === 'solo') return true;
     return licenceActive(state.license);
@@ -719,9 +717,7 @@ dialog::backdrop{background:rgba(16,17,20,.42)}
   function renderLicenceState() {
     var lic = state.license;
     if ($('licState')) {
-      $('licState').textContent = DEMO === 'solo'
-        ? 'Demo licence (Solo) — a testing switch in the address bar. It is not a purchase and it is not saved; close the tab and it is gone.'
-        : lic ? ('Licence ' + lic.key + ' · expires ' + fmtDate(new Date(lic.expiresAt), 'long') + ' · ' + (lic.verified === 'server' ? 'checked with the seller' : 'checked in this browser'))
+      $('licState').textContent = lic ? ('Licence ' + lic.key + ' · expires ' + fmtDate(new Date(lic.expiresAt), 'long') + ' · ' + (lic.verified === 'server' ? 'checked with the seller' : 'checked in this browser'))
         : 'No licence in this browser.';
     }
     if ($('licHint')) {
@@ -833,9 +829,9 @@ dialog::backdrop{background:rgba(16,17,20,.42)}
      ========================================================= */
   function renderAll() {
     var paidNow = isPaid();
-    $('planLabel').textContent = DEMO === 'solo' ? 'Solo plan (demo)' : (paidNow ? 'Solo plan' : 'Free plan');
+    $('planLabel').textContent = paidNow ? 'Solo plan' : 'Free plan';
     $('planBadge').hidden = !paidNow;
-    if (paidNow) $('planBadge').textContent = DEMO === 'solo' ? 'Solo · demo key' : 'Solo plan';
+    if (paidNow) $('planBadge').textContent = 'Solo plan';
     renderLicenceState();
     renderSidebar();
     var ret = activeRetainer();
