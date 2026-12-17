@@ -116,6 +116,7 @@ table.logt .desc{color:#2F3339;overflow-wrap:anywhere}
 .pinrow{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}
 .pinrow input[type=text]{width:96px;letter-spacing:.16em}
 .pinrow label{display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--muted);white-space:nowrap}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.95em}
 .hint{font-size:11.5px;color:var(--soft);line-height:1.55;margin-top:10px}
 .closedlist{margin-top:10px;display:flex;flex-direction:column;gap:8px}
 .closedrow{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:13px;background:#FBFAF6}
@@ -444,7 +445,7 @@ dialog::backdrop{background:rgba(16,17,20,.42)}
     <p class="lede">RetainerLens runs in this browser. Free is a scope, not a trial: one retainer with a watermarked statement. Solo adds ten retainers, CSV import and clean statements.</p>
     <div class="dgrid">
       <div class="stat"><div class="lbl">Free</div><div class="val">$0</div><div class="meta">1 retainer · manual entry · watermarked statement preview</div></div>
-      <div class="stat"><div class="lbl">Solo · monthly</div><div class="val">$9<small>/mo</small></div><div class="meta">$6/mo launch for the first 30 · CSV, 10 retainers, clean PDF</div></div>
+      <div class="stat"><div class="lbl">Solo · monthly</div><div class="val">$9<small>/mo</small></div><div class="meta">First month $6.03 with the code EARLYBIRD · CSV, 10 retainers, clean PDF</div></div>
     </div>
     <div class="card" style="margin-top:12px;padding:14px 16px">
       <div class="grow" style="align-items:center">
@@ -474,6 +475,18 @@ dialog::backdrop{background:rgba(16,17,20,.42)}
       <button class="btn primary" type="submit" id="licSubmit">Turn it on</button>
     </div>
   </form>
+</dialog>
+
+<!-- ============ back from Polar checkout ============ -->
+<dialog id="returnDlg" aria-labelledby="retTitle">
+  <div class="dlg">
+    <h2 id="retTitle">Thank you — your licence key is next</h2>
+    <div class="lede" id="retBody"></div>
+    <div class="row">
+      <button class="btn ghost" type="button" id="retClose">Later</button>
+      <button class="btn primary" type="button" id="retLic">Enter a licence key</button>
+    </div>
+  </div>
 </dialog>
 
 <!-- ============ print overlay ============ -->
@@ -699,6 +712,7 @@ dialog::backdrop{background:rgba(16,17,20,.42)}
      Checkout wording follows the slots (checkoutLive)
      ========================================================= */
   var CHECKOUT = { polar: { solo: 'https://buy.polar.sh/polar_cl_IcfdumVAhH8quW4wcGbCdaz44n4AgznOc4qnG2eANIG' }, gumroad: { solo: '' }, payhip: { solo: '' } };
+  /* polar.solo is live (checked 18 Dec 2026): RetainerLens Solo, $9/month, EARLYBIRD -33% on the first payment. */
   function checkoutLive() {
     for (var p in CHECKOUT) {
       if (!Object.prototype.hasOwnProperty.call(CHECKOUT, p)) continue;
@@ -711,7 +725,7 @@ dialog::backdrop{background:rgba(16,17,20,.42)}
   function renderCheckoutNotice() {
     var el = $('checkoutNotice'); if (!el) return;
     el.innerHTML = checkoutLive()
-      ? 'Checkout is open. <b>Polar</b> is the merchant of record: cards, tax receipts and refunds. <b>Gumroad</b> and <b>Payhip</b> sell the same plan, and a licence key arrives with the receipt.'
+      ? 'Checkout is open. <b>Polar</b> is the merchant of record: cards, tax receipts and refunds, and a licence key arrives with the receipt.'
       : '<b>Checkout is not connected yet.</b> Nothing in this app can charge a card. Payment through Polar, Gumroad or Payhip opens after setup; until then <a href="index.html#pricing">see pricing</a> or write to <a href="mailto:bridgeco31@gmail.com?subject=RetainerLens%20reservation">bridgeco31@gmail.com</a> and you will get a payment link and a licence key.';
   }
   function renderLicenceState() {
@@ -723,7 +737,7 @@ dialog::backdrop{background:rgba(16,17,20,.42)}
     if ($('licHint')) {
       $('licHint').textContent = LICENSE_VERIFY_URL
         ? 'A key is checked with the seller on this page (POST /api/license). Nothing else is sent, and a key the seller does not know is refused.'
-        : 'Polar, Gumroad and Payhip each issue a key with the receipt. This build has no server, so the key is checked in this browser against its own checksum: that stops a typo or an invented string, not somebody who reads the source. The seller\'s record of the purchase is the real one — write to the address at the bottom if a key stops working.';
+        : 'The receipt from Polar comes with a licence key. This build has no server, so the key is checked in this browser against its own checksum: that stops a typo or an invented string, not somebody who reads the source. The seller\'s record of the purchase is the real one — write to the address at the bottom if a key stops working.';
     }
     renderCheckoutNotice();
   }
@@ -1573,12 +1587,35 @@ dialog::backdrop{background:rgba(16,17,20,.42)}
   });
 
   /* =========================================================
+     Back from Polar checkout
+     The product's success URL is .../retainerlens/?checkout_id={CHECKOUT_ID}
+     ========================================================= */
+  function fromCheckout() {
+    var id = qs.get('checkout_id') || qs.get('checkoutId') || '';
+    if (!id) return;
+    var st = (qs.get('checkout_status') || '').toLowerCase();
+    var done = !st || /succeed|paid|complete|confirm/.test(st);
+    $('retTitle').textContent = done ? 'Thank you — your licence key is next' : 'Checkout not completed';
+    $('retBody').innerHTML = done
+      ? '<p>You are back from Polar checkout. Polar emails the receipt to the address you paid with, and your RetainerLens licence key (<span class="mono">RL-SOLO-…</span>) goes to the same address — usually within a few minutes.</p>' +
+        '<p><b>Next:</b> press <b>Enter a licence key</b> and paste it. Solo turns on in this browser: ten retainers with their own client links, CSV import and clean A4 statements.</p>' +
+        '<p class="hint">Checkout ID <span class="mono">' + esc(id) + '</span>. Nothing in your inbox after ten minutes? Write to <b>bridgeco31@gmail.com</b> with that ID. 7-day money-back guarantee, no reason asked.</p>'
+      : '<p>Polar did not complete the payment, so nothing was charged. Start the checkout again from the plan buttons, or email <b>bridgeco31@gmail.com</b> if the card was refused.</p>' +
+        '<p class="hint">Checkout ID <span class="mono">' + esc(id) + '</span>. 7-day money-back guarantee, no reason asked.</p>';
+    $('returnDlg').showModal();
+    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+  }
+  $('retClose').addEventListener('click', function () { $('returnDlg').close(); });
+  $('retLic').addEventListener('click', function () { $('returnDlg').close(); askLicence(); });
+
+  /* =========================================================
      Boot
      ========================================================= */
   if (qs.get('demo') === '1' && !state.retainers.length) seedSample();
   if (!state.activeId && state.retainers.length) state.activeId = state.retainers[0].id;
   renderAll();
   cloudBoot();
+  fromCheckout();
 
   /* expose a small surface for QA */
   window.RL = {
