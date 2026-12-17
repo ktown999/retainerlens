@@ -391,7 +391,7 @@ dialog::backdrop{background:rgba(16,17,20,.45)}
      page says so in the open and nothing can charge a card.
      --------------------------------------------------------- */
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  var CHECKOUT = { polar: { solo: '' }, gumroad: { solo: '' }, payhip: { solo: '' } };
+  var CHECKOUT = { polar: { solo: 'https://buy.polar.sh/polar_cl_IcfdumVAhH8quW4wcGbCdaz44n4AgznOc4qnG2eANIG' }, gumroad: { solo: '' }, payhip: { solo: '' } };
   var PLANS = {
     solo: { name: 'RetainerLens Solo', price: '$9 / month', note: 'Up to 10 retainers with their own client links, CSV import (Toggl, Harvest, Clockify), clean A4 monthly statements, overage flag and pace line. Cancel anytime from the receipt.' }
   };
