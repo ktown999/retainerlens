@@ -446,6 +446,17 @@ dialog::backdrop{background:rgba(16,17,20,.45)}
       '<p>Write to <b>bridgeco31@gmail.com</b> with the plan you want and you will get a payment link and a licence key.</p>',
       [{ label: 'Write to reserve', cls: 'primary', href: reserveHref() }, { label: 'Close', cls: 'ghost', fn: closeDlg }]);
   }
+  /* Only providers that actually have a checkout link for this plan get a
+     button: a Gumroad button with no URL behind it was a dead end at the
+     moment of payment. */
+  function providerButtons(plan) {
+    return ['polar', 'gumroad', 'payhip'].filter(function (p) {
+      return (CHECKOUT[p] || {})[plan];
+    }).map(function (p) {
+      return { label: p.charAt(0).toUpperCase() + p.slice(1), cls: 'primary',
+               fn: function () { goCheckout(p); } };
+    });
+  }
   function buyDialog() {
     var plan = PLANS.solo, live = checkoutLive();
     showDlg(plan.name,
@@ -453,10 +464,7 @@ dialog::backdrop{background:rgba(16,17,20,.45)}
       plan.note + ' ' + (live
         ? 'Polar is the merchant of record: cards, tax receipts and refunds, and a licence key arrives with the receipt.'
         : 'Checkout is not connected in this build yet, so nothing here can charge a card. Write to bridgeco31@gmail.com with the plan you want and you will get a payment link and a licence key.'),
-      [{ label: 'Polar', cls: 'primary', fn: function () { goCheckout('polar'); } },
-       { label: 'Gumroad', cls: 'primary', fn: function () { goCheckout('gumroad'); } },
-       { label: 'Payhip', cls: 'primary', fn: function () { goCheckout('payhip'); } },
-       { label: 'Close', cls: 'ghost', fn: closeDlg }]);
+      providerButtons('solo').concat([{ label: 'Close', cls: 'ghost', fn: closeDlg }]));
   }
   document.querySelectorAll('[data-buy]').forEach(function (btn) {
     btn.addEventListener('click', buyDialog);
