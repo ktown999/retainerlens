@@ -525,8 +525,7 @@ dialog::backdrop{background:rgba(16,17,20,.45)}
         <p>Use it for a week. If it doesn’t fit how you work, reply to your receipt within 7 days and you get a full refund — no form, no questions. Card refunds usually appear within 5–10 business days.</p>
       </div>
     </div>
-    <p class="sub" style="margin-top:12px;font-size:12.5px" id="assureSetup"><b>Checkout is not connected yet</b> — nothing on this page can charge a card. Payment through Polar, Gumroad or Payhip opens after setup; until then write to <a href="mailto:bridgeco31@gmail.com?subject=RetainerLens%20reservation">bridgeco31@gmail.com</a> with the plan you want. Prices in USD. The launch coupon is limited to 30 uses — that is the actual limit, not a countdown timer.</p>
-    <p class="sub" style="margin-top:12px;font-size:12.5px" id="assureLive" hidden><b>Checkout is open.</b> <b>Polar</b> is the merchant of record (cards, tax receipts and refunds). Prices in USD. Solo is $9 a month; the code <b>EARLYBIRD</b> takes 33% off the first payment ($6.03) for the first 30 customers, until 18 Jan 2027 — that is the actual limit, not a countdown timer.</p>
+    <p class="sub" style="margin-top:12px;font-size:12.5px" id="assureLive"><b>Checkout is open.</b> <b>Polar</b> is the merchant of record (cards, tax receipts and refunds). Prices in USD. Solo is $9 a month; the code <b>EARLYBIRD</b> takes 33% off the first payment ($6.03) for the first 30 customers, until 18 Jan 2027 — that is the actual limit, not a countdown timer.</p>
   </div>
 </section>
 
@@ -619,13 +618,11 @@ dialog::backdrop{background:rgba(16,17,20,.45)}
   });
 
   /* ---------------------------------------------------------
-     Checkout slots. Paste a Polar / Gumroad / Payhip checkout
-     link in CHECKOUT and the wording and buttons become live
-     everywhere on this page; while every slot is empty the
-     page says so in the open and nothing can charge a card.
+     Checkout. Polar is the merchant of record and its checkout
+     link in CHECKOUT is live, so the buttons charge a card.
      --------------------------------------------------------- */
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  var CHECKOUT = { polar: { solo: 'https://buy.polar.sh/polar_cl_IcfdumVAhH8quW4wcGbCdaz44n4AgznOc4qnG2eANIG' }, gumroad: { solo: '' }, payhip: { solo: '' } };
+  var CHECKOUT = { polar: { solo: 'https://buy.polar.sh/polar_cl_IcfdumVAhH8quW4wcGbCdaz44n4AgznOc4qnG2eANIG' } };
   /* polar.solo is live (checked 18 Dec 2026): RetainerLens Solo, $9/month. The customer's own checkout page took EARLYBIRD (-33%) down to $6.03 for the first payment. */
   var PLANS = {
     solo: { name: 'RetainerLens Solo', price: '$9 / month', note: 'Up to 10 retainers with their own client links, CSV import (Toggl, Harvest, Clockify), clean A4 monthly statements, overage flag and pace line. Cancel anytime from the receipt.' }
@@ -640,9 +637,8 @@ dialog::backdrop{background:rgba(16,17,20,.45)}
     return false;
   }
   function renderCheckout() {
-    var live = checkoutLive(), L = document.getElementById('assureLive'), S = document.getElementById('assureSetup');
+    var live = checkoutLive(), L = document.getElementById('assureLive');
     if (L) L.hidden = !live;
-    if (S) S.hidden = live;
   }
   renderCheckout();
 
@@ -674,16 +670,15 @@ dialog::backdrop{background:rgba(16,17,20,.45)}
   function goCheckout(provider) {
     var url = (CHECKOUT[provider] || {}).solo;
     if (url) { window.open(url, '_blank', 'noopener'); return; }
-    showDlg('Checkout is not open yet', '',
-      '<p>The ' + esc(provider) + ' checkout is not connected yet. Nothing is charged here.</p>' +
+    showDlg('Write to us for a payment link', '',
+      '<p>The card checkout could not be opened in this browser. Nothing is charged here.</p>' +
       '<p>Write to <b>bridgeco31@gmail.com</b> with the plan you want and you will get a payment link and a licence key.</p>',
       [{ label: 'Write to reserve', cls: 'primary', href: reserveHref() }, { label: 'Close', cls: 'ghost', fn: closeDlg }]);
   }
   /* Only providers that actually have a checkout link for this plan get a
-     button: a Gumroad button with no URL behind it was a dead end at the
-     moment of payment. */
+     button, so no button is a dead end at the moment of payment. */
   function providerButtons(plan) {
-    return ['polar', 'gumroad', 'payhip'].filter(function (p) {
+    return ['polar'].filter(function (p) {
       return (CHECKOUT[p] || {})[plan];
     }).map(function (p) {
       return { label: p.charAt(0).toUpperCase() + p.slice(1), cls: 'primary',
@@ -694,9 +689,7 @@ dialog::backdrop{background:rgba(16,17,20,.45)}
     var plan = PLANS.solo, live = checkoutLive();
     showDlg(plan.name,
       '<b>$9 / month</b> — or <b>$6.03</b> for the first month with the code <b>EARLYBIRD</b> at checkout (33% off, 30 uses, until 18 Jan 2027). 7-day money-back guarantee, no reason asked.',
-      plan.note + ' ' + (live
-        ? 'Polar is the merchant of record: cards, tax receipts and refunds, and a licence key arrives with the receipt.'
-        : 'Checkout is not connected in this build yet, so nothing here can charge a card. Write to bridgeco31@gmail.com with the plan you want and you will get a payment link and a licence key.'),
+      plan.note + ' Polar is the merchant of record: cards, tax receipts and refunds, and a licence key arrives with the receipt.',
       providerButtons('solo').concat([{ label: 'Close', cls: 'ghost', fn: closeDlg }]));
   }
   document.querySelectorAll('[data-buy]').forEach(function (btn) {
