@@ -132,6 +132,8 @@ footer{border-top:1px solid var(--line);padding:34px 0 60px;color:var(--soft);fo
 footer .row{display:flex;gap:18px 28px;flex-wrap:wrap;justify-content:space-between;align-items:flex-start}
 footer .fbrand{display:flex;flex-direction:column;gap:8px}
 footer .legal{max-width:640px;line-height:1.6}
+footer .tools h4{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+footer .tools ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:5px 22px;min-width:220px}
 footer a{text-decoration:none}
 footer a:hover{text-decoration:underline}
 dialog{border:none;border-radius:16px;padding:0;max-width:min(480px,calc(100vw - 32px));width:100%;box-shadow:0 30px 80px -20px rgba(16,17,20,.5);background:#fff;color:var(--ink)}
@@ -154,8 +156,9 @@ dialog::backdrop{background:rgba(16,17,20,.45)}
 @media (max-width:560px){
   .price{grid-template-columns:1fr}
   .wrap{padding:0 18px}
-  .nav-in{gap:12px}
+  .nav-in{gap:10px}
   .nav .cb-brand .cb-word{display:none}
+  .nav a.btn.ghost.sm{display:none}
 }
 </style>
 </head>
@@ -417,12 +420,13 @@ dialog::backdrop{background:rgba(16,17,20,.45)}
   <div>
     <div class="eyebrow">For freelancers and 1–3 person studios on monthly retainers</div>
     <h1>“How many hours<br>do we have left?”<br><em>Send the link.</em></h1>
-    <p class="lead">RetainerLens gives every retainer client one bookmarkable page that shows the hours used, the hours left, the reset date and this cycle’s work log. No client login, no shared spreadsheet, no monthly email thread. Close the cycle with a one-page A4 statement.</p>
+    <p class="lead">Give each retainer client one link showing hours used, hours left and the reset date — no client login, no email thread.</p>
     <div class="cta">
       <a class="btn primary" href="app.html">Start a free retainer</a>
       <a class="btn ghost" href="client.html?demo=1">Open a sample client link →</a>
     </div>
-    <div class="under">No client logins · Free for one retainer, no card · Runs in your browser first, syncs to Cloudflare when hosted</div>
+    <div class="under">No client logins · Free for one retainer, no card · The link is a snapshot: press Regenerate in the app after you add hours</div>
+    <div class="known" style="margin-top:12px;border:1px solid var(--line);background:#FBFAF6;border-radius:10px;padding:10px 13px;font-size:12.5px;color:#5A5E64;max-width:620px"><b style="color:var(--ink)">Known limit today:</b> the client link is a snapshot of the figures when you copied it. Add time, press <b>Regenerate link</b>, and send the fresh one. Live, self-updating links are not built yet — we will say so here when they ship.</div>
   </div>
 
   <div class="shot" aria-label="Sample client link">
@@ -510,6 +514,8 @@ dialog::backdrop{background:rgba(16,17,20,.45)}
       </div>
     </div>
 
+    <p class="sub" style="margin-top:14px"><b>Running a second retainer?</b> Free holds one — Solo covers up to 10, with CSV import and clean A4 statements. <a href="app.html" style="color:var(--amber-ink);font-weight:640">Start free, upgrade inside the app →</a></p>
+
     <div class="ladder" aria-label="Price ladder">
       <b>Price ladder:</b>
       <span>Free $0</span><span class="ar">→</span>
@@ -527,6 +533,32 @@ dialog::backdrop{background:rgba(16,17,20,.45)}
       </div>
     </div>
     <p class="sub" style="margin-top:12px;font-size:12.5px" id="assureLive"><b>Checkout is open.</b> <b>Polar</b> is the merchant of record (cards, tax receipts and refunds). Prices in USD. Solo is $9 a month; the code <b>EARLYBIRD</b> takes 33% off the first payment ($6.03) for the first 30 customers, until 18 Jan 2027 — that is the actual limit, not a countdown timer.</p>
+  </div>
+</section>
+
+<section id="compare" style="padding-top:0">
+  <div class="wrap">
+    <div class="eyebrow">How it sits beside the closest tool</div>
+    <h2 style="margin-top:8px">HourTab, a time tracker or a spreadsheet?</h2>
+    <p class="sub">HourTab is the closest neighbour: $9 a month for a live client link and 10 retainers. RetainerLens is $9 a month too — the link is refreshed in one click, plus a one-page A4 monthly statement, overage and pace flags, and it runs in your browser. Choose HourTab if the link must update itself; choose RetainerLens if the statement and the overage alert matter more.</p>
+    <div style="overflow-x:auto;margin-top:18px">
+      <table style="width:100%;min-width:560px;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:12px;font-size:13.5px">
+        <thead><tr style="text-align:left;color:var(--soft);font-size:11px;letter-spacing:.08em;text-transform:uppercase">
+          <th style="padding:10px 14px;border-bottom:1px solid var(--line)"> </th>
+          <th style="padding:10px 14px;border-bottom:1px solid var(--line)">HourTab</th>
+          <th style="padding:10px 14px;border-bottom:1px solid var(--line);color:var(--ink)">RetainerLens</th>
+        </tr></thead>
+        <tbody>
+          <tr><td style="padding:9px 14px;border-bottom:1px solid var(--line);color:var(--soft)">Price</td><td style="padding:9px 14px;border-bottom:1px solid var(--line)">$9/mo (10 retainers) · $19/mo Studio</td><td style="padding:9px 14px;border-bottom:1px solid var(--line)"><b>$9/mo</b> · $6.03 first month with EARLYBIRD</td></tr>
+          <tr><td style="padding:9px 14px;border-bottom:1px solid var(--line);color:var(--soft)">Client link</td><td style="padding:9px 14px;border-bottom:1px solid var(--line)">Live — updates itself</td><td style="padding:9px 14px;border-bottom:1px solid var(--line)">Snapshot — Regenerate in one click after you log time</td></tr>
+          <tr><td style="padding:9px 14px;border-bottom:1px solid var(--line);color:var(--soft)">Client login</td><td style="padding:9px 14px;border-bottom:1px solid var(--line)">None</td><td style="padding:9px 14px;border-bottom:1px solid var(--line)">None</td></tr>
+          <tr><td style="padding:9px 14px;border-bottom:1px solid var(--line);color:var(--soft)">A4 monthly statement</td><td style="padding:9px 14px;border-bottom:1px solid var(--line)">Not shown on its pricing page</td><td style="padding:9px 14px;border-bottom:1px solid var(--line)"><b>Yes</b> — one-page PDF per cycle</td></tr>
+          <tr><td style="padding:9px 14px;border-bottom:1px solid var(--line);color:var(--soft)">Overage &amp; pace flag</td><td style="padding:9px 14px;border-bottom:1px solid var(--line)">Not shown on its pricing page</td><td style="padding:9px 14px;border-bottom:1px solid var(--line)"><b>Yes</b> — before you overdeliver</td></tr>
+          <tr><td style="padding:9px 14px;color:var(--soft)">Where it runs</td><td style="padding:9px 14px">Web app</td><td style="padding:9px 14px">In your browser first — no account, no upload</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="sub" style="margin-top:10px;font-size:12.5px">HourTab price read from its public pricing page on 19 December 2026. It can change; check before you buy.</p>
   </div>
 </section>
 
@@ -576,6 +608,19 @@ dialog::backdrop{background:rgba(16,17,20,.45)}
           <span class="cb-word">COREBRIDGE</span>
         </span>
         <div>Operated by COREBRIDGE · <a href="mailto:bridgeco31@gmail.com">bridgeco31@gmail.com</a></div>
+      </div>
+      <div class="tools">
+        <h4>Other COREBRIDGE tools</h4>
+        <ul>
+          <li><a href="https://ktown999.github.io/roundproof/">RoundProof</a></li>
+          <li><a href="https://ktown999.github.io/aireceipt/">AI Receipt</a></li>
+          <li><a href="https://ktown999.github.io/showclear/">ShowClear</a></li>
+          <li><a href="https://ktown999.github.io/closeproof/">CloseProof</a></li>
+          <li><a href="https://ktown999.github.io/brandkithub/">BrandKit Hub</a></li>
+          <li><a href="https://ktown999.github.io/tendergate/">TenderGate</a></li>
+          <li><a href="https://ktown999.github.io/shipnote/">ShipNote</a></li>
+          <li><a href="https://ktown999.github.io/licensecard/">LicenseCard</a></li>
+        </ul>
       </div>
       <div class="legal">
         RetainerLens is a record-keeping tool for the hours you enter — not an invoice, not legal advice. Hours shown are your own numbers, not verified time.<br>

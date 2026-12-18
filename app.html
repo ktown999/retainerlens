@@ -209,6 +209,15 @@ dialog::backdrop{background:rgba(16,17,20,.42)}
   .formrow{grid-template-columns:1fr 1fr}
   .topbar .tagline{display:none}
 }
+@media (max-width:700px){
+  .topbar-in{padding:0 12px;gap:8px}
+  .topbar .cb-brand,.topbar .slash,.topbar .tagline{display:none}
+  .topbar #btnExport,.topbar #linkRoundProof{display:none}
+  .topbar .mark{font-size:14.5px;gap:6px}
+  .topbar .mark i{width:12px;height:12px}
+  .topbar .plan-chip{padding:4px 8px;font-size:11px}
+  .topbar .btn.primary.sm{padding:7px 9px;font-size:12px}
+}
 </style>
 </head>
 <body>
@@ -555,10 +564,12 @@ dialog::backdrop{background:rgba(16,17,20,.42)}
             <button class="btn primary" type="submit" id="btnAddEntry" style="height:36px">Add entry</button>
           </div>
         </form>
+        <div style="overflow-x:auto">
         <table class="logt" id="entriesTable">
           <thead><tr><th style="width:92px">Date</th><th>Description</th><th style="width:120px">Category</th><th class="num" style="width:74px">Hours</th><th style="width:104px">Client view</th><th style="width:66px"></th></tr></thead>
           <tbody id="entriesBody"></tbody>
         </table>
+        </div>
         <div class="emptylog" id="entriesEmpty" hidden>No entries in this cycle yet. Add the first one above, or import a CSV export.</div>
       </div>
 
@@ -600,6 +611,7 @@ dialog::backdrop{background:rgba(16,17,20,.42)}
   <footer class="appfoot">
     <span>Operated by COREBRIDGE · <a href="mailto:bridgeco31@gmail.com">bridgeco31@gmail.com</a></span>
     <span>RetainerLens is a record-keeping tool for the hours you entered — not an invoice, not legal advice.</span>
+    <span class="more" style="flex-basis:100%">More COREBRIDGE tools: <a href="https://ktown999.github.io/roundproof/">RoundProof</a> · <a href="https://ktown999.github.io/aireceipt/">AI Receipt</a> · <a href="https://ktown999.github.io/showclear/">ShowClear</a> · <a href="https://ktown999.github.io/closeproof/">CloseProof</a> · <a href="https://ktown999.github.io/brandkithub/">BrandKit Hub</a> · <a href="https://ktown999.github.io/tendergate/">TenderGate</a> · <a href="https://ktown999.github.io/shipnote/">ShipNote</a> · <a href="https://ktown999.github.io/licensecard/">LicenseCard</a></span>
   </footer>
 </div>
 
@@ -689,6 +701,7 @@ dialog::backdrop{background:rgba(16,17,20,.42)}
     </div>
     <p class="hint" id="checkoutNotice" style="margin-top:10px"></p>
     <div class="row" style="justify-content:flex-start;gap:9px">
+      <button class="btn primary" type="button" id="btnBuySolo">Get Solo — $9/mo</button>
       <a class="btn ghost" href="index.html#pricing">See pricing</a>
       <button class="btn ghost" type="button" id="planClose">Close</button>
     </div>
@@ -960,6 +973,18 @@ dialog::backdrop{background:rgba(16,17,20,.42)}
     el.innerHTML = checkoutLive()
       ? 'Checkout is open. <b>Polar</b> is the merchant of record: cards, tax receipts and refunds, and a licence key arrives with the receipt.'
       : 'Card checkout could not be opened. Write to <a href="mailto:bridgeco31@gmail.com?subject=RetainerLens%20order">bridgeco31@gmail.com</a> and you will get a payment link and a licence key.';
+  }
+  function openSoloCheckout() {
+    var url = CHECKOUT.polar && CHECKOUT.polar.solo;
+    if (url) {
+      /* window.open with 'noopener' returns null even when the tab opens, so keep the
+         same-tab fallback on the return value instead. */
+      var w = window.open(url, '_blank');
+      if (w) { try { w.opener = null; } catch (e) {} }
+      else { window.location.href = url; }
+      return true;
+    }
+    return false;
   }
   function renderLicenceState() {
     var lic = state.license;
@@ -1288,9 +1313,11 @@ dialog::backdrop{background:rgba(16,17,20,.42)}
     toggleModeFields();
     var blocked = !ret && state.retainers.length >= maxRetainers();
     if (blocked) {
-      $('rdGate').innerHTML = 'The Free plan includes one retainer. <button class="linkbtn" type="button" id="rdGateSolo">Enter a licence key</button> to add up to 10.';
+      $('rdGate').innerHTML = 'The Free plan includes one retainer. <button class="linkbtn" type="button" id="rdGateSolo">Get Solo — $9/mo</button> to add up to 10, or <button class="linkbtn" type="button" id="rdGateLic">enter a licence key</button>.';
       var g = $('rdGateSolo');
-      if (g) g.addEventListener('click', function () { $('retainerDlg').close(); askLicence(); });
+      if (g) g.addEventListener('click', function () { $('retainerDlg').close(); openSoloCheckout(); });
+      var g2 = $('rdGateLic');
+      if (g2) g2.addEventListener('click', function () { $('retainerDlg').close(); askLicence(); });
     }
     $('retainerDlg').showModal();
     setTimeout(function () { (ret ? $('rCompany') : $('rCompany')).focus(); }, 30);
@@ -1311,9 +1338,11 @@ dialog::backdrop{background:rgba(16,17,20,.42)}
     if (!(hours > 0)) { $('rdGate').textContent = 'Hours per cycle must be greater than zero.'; return; }
     var existing = editingId ? state.retainers.find(function (x) { return x.id === editingId; }) : null;
     if (!existing && state.retainers.length >= maxRetainers()) {
-      $('rdGate').innerHTML = 'The Free plan includes one retainer. <button class="linkbtn" type="button" id="rdGateSolo2">Enter a licence key</button> to add up to 10.';
+      $('rdGate').innerHTML = 'The Free plan includes one retainer. <button class="linkbtn" type="button" id="rdGateSolo2">Get Solo — $9/mo</button> to add up to 10, or <button class="linkbtn" type="button" id="rdGateLic2">enter a licence key</button>.';
       var g = $('rdGateSolo2');
-      if (g) g.addEventListener('click', function () { $('retainerDlg').close(); askLicence(); });
+      if (g) g.addEventListener('click', function () { $('retainerDlg').close(); openSoloCheckout(); });
+      var g2 = $('rdGateLic2');
+      if (g2) g2.addEventListener('click', function () { $('retainerDlg').close(); askLicence(); });
       return;
     }
     var resetDay = Math.min(28, Math.max(1, parseInt($('rResetDay').value || '1', 10)));
@@ -1781,6 +1810,7 @@ dialog::backdrop{background:rgba(16,17,20,.42)}
      ========================================================= */
   $('planChip').addEventListener('click', function () { renderLicenceState(); $('planDlg').showModal(); });
   $('btnLicense').addEventListener('click', askLicence);
+  $('btnBuySolo').addEventListener('click', function () { openSoloCheckout(); });
   $('btnLicenceSide').addEventListener('click', askLicence);
   $('planClose').addEventListener('click', function () { $('planDlg').close(); });
 
